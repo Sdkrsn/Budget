@@ -1,0 +1,199 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "SF Pro Display", system-ui, "Segoe UI", sans-serif; }
+  a { color: #8fbaff; } a:hover { color: #aecdff; }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.10);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 24px 40px -28px rgba(0,0,0,0.7);
+  }
+  .row + .row { border-top: 1px solid rgba(255,255,255,0.055); }
+</style>
+</helmet>
+
+<div style="width:375px; height:844px; position:relative; overflow:hidden; background:#050506; color:#ffffff;">
+
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="grainA"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.02 0"></feColorMatrix></filter>
+  </svg>
+  <div style="position:absolute; inset:0; filter:url(#grainA); opacity:0.5; pointer-events:none;"></div>
+  <div style="position:absolute; top:-140px; left:-40px; width:340px; height:340px; border-radius:50%; background:radial-gradient(circle, rgba(57,135,229,0.14), transparent 70%); pointer-events:none;"></div>
+  <div style="position:absolute; top:60px; right:-120px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle, rgba(144,133,233,0.10), transparent 70%); pointer-events:none;"></div>
+
+  <div style="position:relative; padding:30px 22px 0 22px; height:100%; display:flex; flex-direction:column;">
+
+    <!-- header -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:0.08em; text-transform:uppercase;">Wednesday, Sep 9</div>
+        <div style="font-size:23px; font-weight:700; letter-spacing:-0.02em; margin-top:2px;">Good evening</div>
+      </div>
+      <div class="card" style="width:38px; height:38px; border-radius:13px; display:flex; align-items:center; justify-content:center; color:#d4d3da;">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"></path></svg>
+      </div>
+    </div>
+
+    <!-- balance -->
+    <div style="margin-top:26px;">
+      <div style="font-size:11.5px; color:rgba(255,255,255,0.45); letter-spacing:0.08em; text-transform:uppercase; font-weight:600;">Total Balance</div>
+      <div style="font-size:48px; font-weight:800; letter-spacing:-0.04em; font-variant-numeric:tabular-nums; margin-top:6px; line-height:1;">&#8377;1,84,320</div>
+      <div style="display:inline-flex; align-items:center; gap:7px; margin-top:14px; padding:6px 12px 6px 6px; border-radius:100px;" class="card">
+        <span style="width:22px; height:22px; border-radius:50%; background:rgba(50,215,75,0.16); display:flex; align-items:center; justify-content:center;">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#32d74b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" transform="rotate(180 12 12)"></path></svg>
+        </span>
+        <span style="font-size:12px; color:rgba(255,255,255,0.75);">&#8377;28,450 spent &middot; <span style="color:#32d74b; font-weight:600;">8% less</span></span>
+      </div>
+    </div>
+
+    <!-- accounts row -->
+    <div style="margin-top:28px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:13px;">
+        <div style="font-size:14.5px; font-weight:600; color:rgba(255,255,255,0.9);">Accounts</div>
+        <div style="font-size:12.5px; color:#8fbaff; font-weight:500;">See all</div>
+      </div>
+      <div style="margin:0 -22px; padding-left:22px; overflow:hidden;">
+        <div style="display:flex; gap:11px;">
+
+          <div class="card" style="min-width:128px; width:128px; height:98px; border-radius:20px; padding:14px; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:6px; height:6px; border-radius:50%; background:#3987e5; display:inline-block;"></span>
+              <span style="font-size:9.5px; letter-spacing:0.05em; color:rgba(255,255,255,0.5); font-weight:600;">HDFC</span>
+            </div>
+            <div style="font-size:17px; font-weight:700; margin-top:15px; font-variant-numeric:tabular-nums;">&#8377;42,180</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.35); margin-top:3px;">&#8226;&#8226;&#8226;&#8226; 4521</div>
+          </div>
+
+          <div class="card" style="min-width:128px; width:128px; height:98px; border-radius:20px; padding:14px; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:6px; height:6px; border-radius:50%; background:#199e70; display:inline-block;"></span>
+              <span style="font-size:9.5px; letter-spacing:0.05em; color:rgba(255,255,255,0.5); font-weight:600;">ICICI</span>
+            </div>
+            <div style="font-size:17px; font-weight:700; margin-top:15px; font-variant-numeric:tabular-nums;">&#8377;65,900</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.35); margin-top:3px;">&#8226;&#8226;&#8226;&#8226; 1187</div>
+          </div>
+
+          <div style="min-width:128px; width:128px; height:98px; border-radius:20px; padding:14px; flex-shrink:0; position:relative; overflow:hidden; background:linear-gradient(160deg,#45454e 0%,#232328 55%,#18181c 100%); border:1px solid rgba(255,255,255,0.10); box-shadow:0 24px 40px -28px rgba(0,0,0,0.8);">
+            <div style="position:absolute; top:-40px; right:-30px; width:110px; height:110px; border-radius:50%; background:linear-gradient(135deg, rgba(57,135,229,0.35), rgba(144,133,233,0.25)); filter:blur(18px);"></div>
+            <div style="position:relative; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:9.5px; letter-spacing:0.05em; color:rgba(255,255,255,0.8); font-weight:600;">SBI METRO</span>
+              <span style="font-size:7.5px; font-weight:700; letter-spacing:0.04em; color:#0a0a0c; background:linear-gradient(135deg,#3987e5,#9085e9); padding:2px 6px; border-radius:5px;">CREDIT</span>
+            </div>
+            <div style="position:relative; font-size:16px; font-weight:700; margin-top:15px; font-variant-numeric:tabular-nums;">&#8377;8,420</div>
+            <div style="position:relative; font-size:10.5px; color:rgba(255,255,255,0.4); margin-top:3px;">&#8226;&#8226;&#8226;&#8226; 3092</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- pending -->
+    <div style="margin-top:26px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:11px;">
+        <div style="font-size:14.5px; font-weight:600; color:rgba(255,255,255,0.9);">Pending</div>
+        <div style="min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:linear-gradient(135deg,#3987e5,#9085e9); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">2</div>
+      </div>
+
+      <div class="card" style="border-radius:18px; overflow:hidden;">
+        <div class="row" style="padding:13px 15px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:11px; background:rgba(57,135,229,0.15); display:flex; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#6fa5ea" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"></rect><path d="M3 10h18"></path></svg>
+            </div>
+            <div>
+              <div style="font-size:13.5px; font-weight:600;">&#8377;64</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.42); margin-top:1px;">SBI Metro Card &middot; tap to categorize</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+        <div class="row" style="padding:13px 15px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:11px; background:rgba(57,135,229,0.15); display:flex; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#6fa5ea" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"></rect><path d="M3 10h18"></path></svg>
+            </div>
+            <div>
+              <div style="font-size:13.5px; font-weight:600;">&#8377;1,240</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.42); margin-top:1px;">SBI Metro Card &middot; tap to categorize</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- recent -->
+    <div style="margin-top:26px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;">
+        <div style="font-size:14.5px; font-weight:600; color:rgba(255,255,255,0.9);">Recent</div>
+        <div style="font-size:12.5px; color:#8fbaff; font-weight:500;">See all</div>
+      </div>
+      <div class="card" style="border-radius:18px; overflow:hidden;">
+        <div class="row" style="padding:12px 15px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:34px; height:34px; border-radius:10px; background:rgba(217,89,38,0.15); display:flex; align-items:center; justify-content:center; font-size:15px;">&#127828;</div>
+            <div>
+              <div style="font-size:13px; font-weight:600;">Swiggy</div>
+              <div style="font-size:10.5px; color:rgba(255,255,255,0.38); margin-top:1px;">Food &middot; HDFC &bull;4521</div>
+            </div>
+          </div>
+          <div style="font-size:13.5px; font-weight:600; color:#ff6b5b; font-variant-numeric:tabular-nums;">&minus;&#8377;380</div>
+        </div>
+        <div class="row" style="padding:12px 15px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:34px; height:34px; border-radius:10px; background:rgba(213,81,129,0.15); display:flex; align-items:center; justify-content:center; font-size:15px;">&#128156;</div>
+            <div>
+              <div style="font-size:13px; font-weight:600;">Dinner</div>
+              <div style="font-size:10.5px; color:rgba(255,255,255,0.38); margin-top:1px;">GF &middot; ICICI &bull;1187</div>
+            </div>
+          </div>
+          <div style="font-size:13.5px; font-weight:600; color:#ff6b5b; font-variant-numeric:tabular-nums;">&minus;&#8377;1,650</div>
+        </div>
+        <div class="row" style="padding:12px 15px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:34px; height:34px; border-radius:10px; background:rgba(50,215,75,0.15); display:flex; align-items:center; justify-content:center; font-size:15px;">&#128176;</div>
+            <div>
+              <div style="font-size:13px; font-weight:600;">Salary</div>
+              <div style="font-size:10.5px; color:rgba(255,255,255,0.38); margin-top:1px;">Income &middot; HDFC &bull;4521</div>
+            </div>
+          </div>
+          <div style="font-size:13.5px; font-weight:600; color:#32d74b; font-variant-numeric:tabular-nums;">+&#8377;95,000</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- tab bar -->
+  <div class="card" style="position:absolute; left:22px; right:22px; bottom:24px; height:64px; border-radius:22px; display:flex; align-items:center; justify-content:space-around;">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"></path></svg>
+      <span style="font-size:9px; color:#ffffff; font-weight:600;">Home</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12"></path><path d="M12 20V6"></path><path d="M19 20v-9"></path></svg>
+      <span style="font-size:9px; color:rgba(255,255,255,0.4);">Insights</span>
+    </div>
+    <div style="width:44px; height:44px; border-radius:15px; background:linear-gradient(135deg,#3987e5,#9085e9); display:flex; align-items:center; justify-content:center; margin-top:-6px; box-shadow:0 8px 20px rgba(74,110,220,0.45);">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h13A1.5 1.5 0 0 1 19 7.5V9H3z"></path><rect x="3" y="9" width="18" height="10" rx="1.5"></rect><circle cx="16" cy="14" r="1.1"></circle></svg>
+      <span style="font-size:9px; color:rgba(255,255,255,0.4);">Accounts</span>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>

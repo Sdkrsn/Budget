@@ -1,0 +1,20 @@
+{
+  "pages": [
+    { "id": "page-2", "name": "Screens (v2 · blended)" },
+    { "id": "page-1", "name": "Directions (reference)" }
+  ],
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 375, "h": 844, "title": "Home", "page": "page-2" },
+    { "file": "Add.dc.html", "x": 455, "y": 0, "w": 375, "h": 844, "title": "Add / Confirm", "page": "page-2" },
+    { "file": "Analytics.dc.html", "x": 910, "y": 0, "w": 375, "h": 844, "title": "Analytics", "page": "page-2" },
+    { "file": "Accounts.dc.html", "x": 1365, "y": 0, "w": 375, "h": 844, "title": "Accounts", "page": "page-2" },
+
+    { "file": "HomeA.dc.html", "x": 0, "y": 0, "w": 375, "h": 844, "title": "A · Deep Glass", "page": "page-1" },
+    { "file": "HomeB.dc.html", "x": 455, "y": 0, "w": 375, "h": 844, "title": "B · Bold Mono + Neon", "page": "page-1" },
+    { "file": "HomeC.dc.html", "x": 910, "y": 0, "w": 375, "h": 844, "title": "C · Aurora Gradient", "page": "page-1" }
+  ],
+  "annotations": [
+    { "id": "directions-note", "x": 0, "y": -90, "w": 700, "text": "Earlier direction sketches, kept for reference. The blended final is on the other page.", "page": "page-1" }
+  ],
+  "launch": { "view": "canvas", "page": "page-2" }
+}

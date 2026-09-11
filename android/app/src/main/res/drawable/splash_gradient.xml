@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splashBackground" />
+    <item
+        android:width="300dp"
+        android:height="300dp"
+        android:gravity="top|left"
+        android:drawable="@drawable/splash_blob_a" />
+    <item
+        android:width="300dp"
+        android:height="300dp"
+        android:gravity="bottom|right"
+        android:drawable="@drawable/splash_blob_b" />
+    <item
+        android:width="120dp"
+        android:height="120dp"
+        android:gravity="center"
+        android:drawable="@drawable/splash_badge" />
+</layer-list>

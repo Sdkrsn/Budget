@@ -1,0 +1,88 @@
+import Dexie, { type Table } from 'dexie';
+
+export type AccountType = 'bank' | 'credit_card' | 'investment';
+export type CategoryKind = 'expense' | 'income' | 'invest';
+export type TxSource = 'manual' | 'sms_auto';
+export type TxStatus = 'confirmed' | 'pending';
+
+export interface Account {
+  id?: number;
+  name: string;
+  type: AccountType;
+  last4: string;
+  dotColor: string;
+  icon?: string; // custom emoji; falls back to a type-based default when unset
+  balance: number; // bank: balance, credit_card: outstanding (positive number owed), investment: current value
+  investedAmount?: number; // investment accounts only
+}
+
+export interface Category {
+  id?: number;
+  name: string;
+  emoji: string;
+  color: string;
+  kind: CategoryKind;
+  inSpendChart: boolean; // whether counted in the "spend by category" analytics
+  monthlyLimit?: number; // optional budget cap for this category, per month
+}
+
+export interface Transaction {
+  id?: number;
+  accountId: number;
+  categoryId: number | null; // null while pending / uncategorized
+  amount: number; // positive magnitude
+  sign: 1 | -1;
+  note?: string;
+  merchant?: string;
+  date: string; // ISO date, e.g. 2026-09-09
+  source: TxSource;
+  status: TxStatus;
+  rawSmsText?: string;
+  balanceApplied?: boolean; // whether this transaction's effect has been folded into its account's balance
+}
+
+export interface Goal {
+  id?: number;
+  name: string;
+  emoji: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetDate?: string; // ISO date, optional — open-ended goals have none
+  createdAt: string; // ISO date
+}
+
+/** A month-scoped reduction applied to a category's available budget, e.g. when
+ *  a big purchase auto-pulls money out of a "non-priority" category for the month. */
+export interface BudgetAdjustment {
+  id?: number;
+  categoryId: number;
+  month: string; // 'YYYY-MM'
+  amount: number;
+  note?: string;
+}
+
+class ExpenseDB extends Dexie {
+  accounts!: Table<Account, number>;
+  categories!: Table<Category, number>;
+  transactions!: Table<Transaction, number>;
+  goals!: Table<Goal, number>;
+  budgetAdjustments!: Table<BudgetAdjustment, number>;
+
+  constructor() {
+    super('expenseTrackerDB');
+    this.version(1).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date',
+    });
+    this.version(2).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date',
+      goals: '++id',
+      budgetAdjustments: '++id, categoryId, month',
+    });
+  }
+}
+
+export const db = new ExpenseDB();

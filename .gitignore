@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+.DS_Store
+
+# Android / Capacitor
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/.idea
+android/captures
+android/*.iml
+android/app/*.iml
