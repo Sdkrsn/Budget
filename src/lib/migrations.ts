@@ -54,3 +54,12 @@ export async function fixCategoryColors(): Promise<void> {
   if (updates.length === 0) return;
   await db.categories.bulkPut(updates.map((c) => ({ ...c, color: CATEGORY_COLOR_FIXES[c.color] })));
 }
+
+/** Adds the "Loan" category to installs seeded before it existed — otherwise "paid a friend"
+ *  style quick-log entries have nowhere to land and fall back to Pending forever. */
+export async function ensureLoanCategory(): Promise<void> {
+  const categories = await db.categories.toArray();
+  const exists = categories.some((c) => c.name.toLowerCase() === 'loan');
+  if (exists) return;
+  await db.categories.add({ name: 'Loan', emoji: '🤝', color: '#a3763f', kind: 'expense', inSpendChart: false });
+}

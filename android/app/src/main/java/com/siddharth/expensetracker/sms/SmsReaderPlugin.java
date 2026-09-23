@@ -87,4 +87,24 @@ public class SmsReaderPlugin extends Plugin {
         ret.put("items", results);
         call.resolve(ret);
     }
+
+    @PluginMethod
+    public void drainQuickLogQueue(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(SmsActionReceiver.PREFS, Context.MODE_PRIVATE);
+        JSArray results = new JSArray();
+        try {
+            JSONArray arr = new JSONArray(prefs.getString(SmsActionReceiver.KEY_QUICK_LOG_QUEUE, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                JSObject item = new JSObject();
+                item.put("text", o.getString("text"));
+                item.put("ts", o.getLong("ts"));
+                results.put(item);
+            }
+        } catch (Exception ignored) {}
+        prefs.edit().remove(SmsActionReceiver.KEY_QUICK_LOG_QUEUE).apply();
+        JSObject ret = new JSObject();
+        ret.put("items", results);
+        call.resolve(ret);
+    }
 }

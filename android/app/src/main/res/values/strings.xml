@@ -4,4 +4,5 @@
     <string name="title_activity_main">Expenses</string>
     <string name="package_name">com.siddharth.expensetracker</string>
     <string name="custom_url_scheme">com.siddharth.expensetracker</string>
+    <string name="app_close_watcher_description">Lets Expenses notice when you close Google Pay or BHIM, so it can ask whether to log a payment for banks (like SBI) that don\'t send their own transaction alert. It only watches which app is in front — it never reads what\'s on screen.</string>
 </resources>

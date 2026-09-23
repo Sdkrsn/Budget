@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 
 export type AccountType = 'bank' | 'credit_card' | 'investment';
 export type CategoryKind = 'expense' | 'income' | 'invest';
-export type TxSource = 'manual' | 'sms_auto';
+export type TxSource = 'manual' | 'sms_auto' | 'quick_log';
 export type TxStatus = 'confirmed' | 'pending';
 
 export interface Account {
@@ -61,12 +61,27 @@ export interface BudgetAdjustment {
   note?: string;
 }
 
+export type OweDirection = 'they_owe_me' | 'i_owe_them';
+
+/** A manually-tracked IOU — deliberately separate from Transaction/Account: it's a receivable
+ *  or payable between you and a person, not money that has left or entered an account here. */
+export interface Owe {
+  id?: number;
+  person: string;
+  amount: number;
+  direction: OweDirection;
+  note?: string;
+  date: string; // ISO date
+  settled: boolean;
+}
+
 class ExpenseDB extends Dexie {
   accounts!: Table<Account, number>;
   categories!: Table<Category, number>;
   transactions!: Table<Transaction, number>;
   goals!: Table<Goal, number>;
   budgetAdjustments!: Table<BudgetAdjustment, number>;
+  owes!: Table<Owe, number>;
 
   constructor() {
     super('expenseTrackerDB');
@@ -81,6 +96,14 @@ class ExpenseDB extends Dexie {
       transactions: '++id, accountId, categoryId, status, date',
       goals: '++id',
       budgetAdjustments: '++id, categoryId, month',
+    });
+    this.version(3).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date',
+      goals: '++id',
+      budgetAdjustments: '++id, categoryId, month',
+      owes: '++id, direction, settled',
     });
   }
 }

@@ -6,21 +6,28 @@ import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Backstop for banks that never send a transaction SMS for UPI payments (SBI, in this app's
- * original case) — reads Google Pay's own payment notification instead, the instant it posts,
- * regardless of which bank was behind the payment. Only runs at all once the user explicitly
- * grants "Notification access" for this app in Android Settings (Settings.ACTION_NOTIFICATION_
- * LISTENER_SETTINGS) — there's no runtime permission dialog for this, unlike SMS.
+ * original case) — reads a UPI app's own payment notification instead, the instant it posts,
+ * regardless of which bank was behind the payment. Watches both Google Pay and BHIM, since SBI
+ * users route through either. Only runs at all once the user explicitly grants "Notification
+ * access" for this app in Android Settings (Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) —
+ * there's no runtime permission dialog for this, unlike SMS.
  *
  * Reuses the exact same approve/decline notification, SharedPreferences queue, and dedupe
- * window as the SMS pipeline (SmsParser), so a GPay-sourced item flows through the identical
+ * window as the SMS pipeline (SmsParser), so a GPay/BHIM-sourced item flows through the identical
  * "tap Approve → lands in Pending tray" path the rest of the app already knows about.
  */
 public class PaymentNotificationListenerService extends NotificationListenerService {
 
-    // Google Pay (India) package name.
-    private static final String PKG_GPAY = "com.google.android.apps.nbu.paisa.user";
+    private static final Set<String> WATCHED_PACKAGES = new HashSet<>(Arrays.asList(
+        "com.google.android.apps.nbu.paisa.user", // Google Pay (India)
+        "in.org.npci.upiapp"                       // BHIM
+    ));
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
@@ -34,7 +41,7 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
 
     private void handle(StatusBarNotification sbn) {
         if (sbn == null || sbn.getPackageName() == null) return;
-        if (!PKG_GPAY.equals(sbn.getPackageName())) return;
+        if (!WATCHED_PACKAGES.contains(sbn.getPackageName())) return;
         if (sbn.getNotification() == null) return;
 
         Bundle extras = sbn.getNotification().extras;
@@ -50,14 +57,16 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
         String body = combined.toString().trim();
         if (body.isEmpty()) return;
 
-        SmsParser.Transaction txn = GPayNotificationParser.extractTransaction(body);
+        SmsParser.Transaction txn = UpiNotificationParser.extractTransaction(body);
         if (txn == null) return;
 
         long now = System.currentTimeMillis();
         SharedPreferences prefs = getApplicationContext().getSharedPreferences(SmsParser.PREFS, MODE_PRIVATE);
         if (SmsParser.isRecentDuplicate(prefs, txn.amount, txn.sign, now)) return;
         SmsParser.rememberAmount(prefs, txn.amount, txn.sign, now);
+        SmsParser.rememberCaptureNow(prefs);
 
-        SmsParser.showApprovalNotification(getApplicationContext(), txn, body, now, "a GPay notification");
+        String sourceLabel = sbn.getPackageName().contains("nbu.paisa") ? "a Google Pay notification" : "a BHIM notification";
+        SmsParser.showApprovalNotification(getApplicationContext(), txn, body, now, sourceLabel);
     }
 }

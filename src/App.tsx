@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { seedIfEmpty } from './db/seed';
-import { backfillAccountBalances, fixCategoryColors } from './lib/migrations';
+import { backfillAccountBalances, fixCategoryColors, ensureLoanCategory } from './lib/migrations';
 import { syncApprovedSms } from './lib/smsSync';
+import { syncQuickLogEntries } from './lib/quickLogSync';
 import { PrivacyProvider } from './lib/privacy';
 import { FloatingAddButton } from './components/FloatingAddButton';
 import { Home } from './screens/Home';
@@ -10,6 +11,7 @@ import { Analytics } from './screens/Analytics';
 import { Investments } from './screens/Investments';
 import { Accounts } from './screens/Accounts';
 import { Goals } from './screens/Goals';
+import { Owe } from './screens/Owe';
 import { AddConfirm } from './screens/AddConfirm';
 import { Settings } from './screens/Settings';
 
@@ -39,13 +41,15 @@ export default function App() {
   useEffect(() => {
     seedIfEmpty()
       .then(() => fixCategoryColors())
+      .then(() => ensureLoanCategory())
       .then(() => backfillAccountBalances())
       .then(() => syncApprovedSms())
+      .then(() => syncQuickLogEntries())
       .finally(() => setReady(true));
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        backfillAccountBalances().then(() => syncApprovedSms());
+        backfillAccountBalances().then(() => syncApprovedSms()).then(() => syncQuickLogEntries());
       }
     };
     document.addEventListener('visibilitychange', onVisible);
@@ -64,6 +68,7 @@ export default function App() {
           <Route path="/investments" element={<Investments />} />
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/goals" element={<Goals />} />
+          <Route path="/owe" element={<Owe />} />
         </Route>
         <Route element={<BareLayout />}>
           <Route path="/add" element={<AddConfirm />} />

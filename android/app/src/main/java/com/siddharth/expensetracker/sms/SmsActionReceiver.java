@@ -7,41 +7,49 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.RemoteInput;
+
+import com.siddharth.expensetracker.R;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Handles the "Approve" / "Decline" buttons on the transaction-capture notification.
- * Approve queues the transaction (in SharedPreferences, native side) for the app to
- * pick up next time it's opened; Decline just dismisses it. Neither requires the
- * app to be running.
+ * Handles the "Approve" / "Decline" buttons on the transaction-capture notification, plus the
+ * free-text "Log it" reply on the App-Close prompt. Approve/Log-it both queue something (in
+ * SharedPreferences, native side) for the app to pick up next time it's opened; Decline just
+ * dismisses it. None of this requires the app to be running.
  */
 public class SmsActionReceiver extends BroadcastReceiver {
 
     public static final String ACTION_APPROVE = "com.siddharth.expensetracker.sms.APPROVE";
     public static final String ACTION_DECLINE = "com.siddharth.expensetracker.sms.DECLINE";
+    public static final String ACTION_QUICK_LOG = "com.siddharth.expensetracker.sms.QUICK_LOG";
     public static final String EXTRA_AMOUNT = "amount";
     public static final String EXTRA_SIGN = "sign";
     public static final String EXTRA_ACCT_SUFFIX = "acct_suffix";
     public static final String EXTRA_RAW = "raw";
     public static final String EXTRA_NOTIF_ID = "notif_id";
 
+    /** Key of the RemoteInput attached to the "Log it" action — read back via RemoteInput.getResultsFromIntent. */
+    public static final String KEY_QUICK_LOG_REPLY = "quick_log_reply";
+
     public static final String PREFS = SmsReceiver.PREFS;
     public static final String KEY_QUEUE = "approved_queue";
+    public static final String KEY_QUICK_LOG_QUEUE = "quick_log_queue";
 
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         int notifId = intent.getIntExtra(EXTRA_NOTIF_ID, -1);
-        if (notifId != -1) {
-            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) nm.cancel(notifId);
-        }
 
         if (ACTION_APPROVE.equals(action)) {
+            if (notifId != -1) cancelNotification(context, notifId);
             playTone(ToneGenerator.TONE_PROP_ACK);
             double amount = intent.getDoubleExtra(EXTRA_AMOUNT, 0);
             int sign = intent.getIntExtra(EXTRA_SIGN, -1);
@@ -49,9 +57,57 @@ public class SmsActionReceiver extends BroadcastReceiver {
             String raw = intent.getStringExtra(EXTRA_RAW);
             enqueueApproved(context, amount, sign, acctSuffix, raw);
         } else if (ACTION_DECLINE.equals(action)) {
+            if (notifId != -1) cancelNotification(context, notifId);
             playTone(ToneGenerator.TONE_PROP_NACK);
+            // Nothing more to do — it's already dismissed and never touches app data.
+        } else if (ACTION_QUICK_LOG.equals(action)) {
+            CharSequence reply = getQuickLogReply(intent);
+            if (reply != null && reply.toString().trim().length() > 0) {
+                String text = reply.toString().trim();
+                playTone(ToneGenerator.TONE_PROP_ACK);
+                enqueueQuickLog(context, text);
+                if (notifId != -1) showLoggedConfirmation(context, notifId, text);
+            } else if (notifId != -1) {
+                cancelNotification(context, notifId);
+            }
         }
-        // Decline otherwise has nothing more to do — it's already dismissed and never touches app data.
+    }
+
+    private void cancelNotification(Context context, int notifId) {
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(notifId);
+    }
+
+    private CharSequence getQuickLogReply(Intent intent) {
+        Bundle results = RemoteInput.getResultsFromIntent(intent);
+        return results != null ? results.getCharSequence(KEY_QUICK_LOG_REPLY) : null;
+    }
+
+    /** Replaces the prompt with a small "logged" confirmation that shows what was typed, then
+     *  auto-dismisses — avoids leaving a stale actionable notification sitting in the shade. */
+    private void showLoggedConfirmation(Context context, int notifId, String text) {
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, SmsParser.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_notify)
+            .setContentText("Logged — check Pending in Expenses")
+            .setRemoteInputHistory(new CharSequence[]{text})
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setAutoCancel(true)
+            .setTimeoutAfter(5000);
+        nm.notify(notifId, builder.build());
+    }
+
+    private void enqueueQuickLog(Context context, String text) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        try {
+            JSONArray arr = new JSONArray(prefs.getString(KEY_QUICK_LOG_QUEUE, "[]"));
+            JSONObject entry = new JSONObject();
+            entry.put("text", text);
+            entry.put("ts", System.currentTimeMillis());
+            arr.put(entry);
+            prefs.edit().putString(KEY_QUICK_LOG_QUEUE, arr.toString()).apply();
+        } catch (Exception ignored) {}
     }
 
     /** A short confirm/dismiss tone through the notification stream — no bundled audio asset needed. */

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { db, type Transaction } from '../db/db';
-import { GearIcon, ChevronRightIcon, CardIcon, FlameIcon, RepeatIcon, BarChartIcon, TrendingUpIcon, TargetIcon, WalletIcon } from '../components/Icons';
+import { GearIcon, ChevronRightIcon, CardIcon, FlameIcon, RepeatIcon, BarChartIcon, TrendingUpIcon, TargetIcon, WalletIcon, SwapIcon } from '../components/Icons';
 import { formatINR, formatSigned, formatRelativeDate } from '../lib/format';
 import { categoryMapOf, netWorthOf, monthTotals, trailingDailySpend, biggestExpenseOf, spendByCategory, budgetAdjustmentTotal } from '../lib/analytics';
 import { hexToRgba } from '../lib/color';
@@ -15,6 +15,7 @@ import { Skeleton } from '../components/Skeleton';
 import { PullToRefresh } from '../components/PullToRefresh';
 import { TransactionDetailModal } from '../components/TransactionDetailModal';
 import { syncApprovedSms } from '../lib/smsSync';
+import { syncQuickLogEntries } from '../lib/quickLogSync';
 
 function HomeSkeleton() {
   return (
@@ -95,7 +96,8 @@ export function Home() {
         <div className="blob-d" />
       </div>
 
-      <div className="screen-fixed">
+      <PullToRefresh onRefresh={async () => { await syncApprovedSms(); await syncQuickLogEntries(); }}>
+        <div style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 4px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
@@ -157,6 +159,7 @@ export function Home() {
             { to: '/investments', label: 'Invest', Icon: TrendingUpIcon },
             { to: '/goals', label: 'Goals', Icon: TargetIcon },
             { to: '/accounts', label: 'Accounts', Icon: WalletIcon },
+            { to: '/owe', label: 'Owe', Icon: SwapIcon },
           ].map(({ to, label, Icon }) => (
             <button
               key={to}
@@ -170,10 +173,9 @@ export function Home() {
             </button>
           ))}
         </div>
-      </div>
+        </div>
 
-      <PullToRefresh onRefresh={async () => { await syncApprovedSms(); }}>
-        <div style={{ marginBottom: 22 }}>
+        <div style={{ marginBottom: 22, marginTop: 28 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <div className="section-title">Accounts</div>
             <button style={{ fontSize: 12.5, color: 'var(--link)', fontWeight: 500 }} onClick={() => navigate('/accounts')}>

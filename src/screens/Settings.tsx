@@ -14,7 +14,9 @@ import {
 import { requestNotificationPermission, scheduleDailyReminder, cancelDailyReminder } from '../lib/notifications';
 import { isSmsCaptureSupported, checkSmsPermission, requestSmsPermission } from '../lib/smsReader';
 import { isPaymentCaptureSupported, checkNotificationAccess, openNotificationAccessSettings } from '../lib/paymentNotifications';
+import { isAppCloseCaptureSupported, checkAppCloseAccess, openAppCloseAccessSettings } from '../lib/accessibilityCapture';
 import { syncApprovedSms } from '../lib/smsSync';
+import { syncQuickLogEntries } from '../lib/quickLogSync';
 import { backfillAccountBalances } from '../lib/migrations';
 import { exportBackupJSON, exportTransactionsCSV } from '../lib/exportData';
 import { usePrivacy } from '../lib/privacy';
@@ -44,6 +46,7 @@ export function Settings() {
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [smsCapture, setSmsCapture] = useState(false);
   const [notifAccess, setNotifAccess] = useState(false);
+  const [appCloseAccess, setAppCloseAccess] = useState(false);
   const [bigPurchase, setBigPurchaseState] = useState(getBigPurchaseSettings());
   const [themePref, setThemePref] = useState<ThemePreference>(getThemePreference());
 
@@ -58,8 +61,12 @@ export function Settings() {
   useEffect(() => {
     checkSmsPermission().then(setSmsCapture);
     checkNotificationAccess().then(setNotifAccess);
+    checkAppCloseAccess().then(setAppCloseAccess);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') checkNotificationAccess().then(setNotifAccess);
+      if (document.visibilityState === 'visible') {
+        checkNotificationAccess().then(setNotifAccess);
+        checkAppCloseAccess().then(setAppCloseAccess);
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -83,7 +90,7 @@ export function Settings() {
 
   async function handleCheckNow() {
     setStatus('Checking…');
-    const added = await syncApprovedSms();
+    const added = (await syncApprovedSms()) + (await syncQuickLogEntries());
     setStatus(added > 0 ? `Pulled in ${added} approved transaction${added > 1 ? 's' : ''}.` : 'Checked — nothing new to pull in.');
   }
 
@@ -294,11 +301,16 @@ export function Settings() {
 
         {isPaymentCaptureSupported() && (
           <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>UPI Auto-Capture (SBI)</div>
+            <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2, lineHeight: 1.5 }}>
+              SBI doesn't text or notify for UPI payments, so these two run together to catch every one automatically — no manual entry.
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(var(--text-rgb),0.08)' }}>
               <div style={{ paddingRight: 12 }}>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>GPay Auto-Capture</div>
-                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
-                  For banks that don't text for UPI payments (like SBI) — reads Google Pay's own payment notification the instant it appears instead. Needs "Notification access", granted from Android Settings.
+                <div style={{ fontSize: 13, fontWeight: 500 }}>Read GPay/BHIM notifications</div>
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2, lineHeight: 1.5 }}>
+                  Catches the payment notification the instant either app posts it — the most reliable path when it fires.
                 </div>
               </div>
               <div style={{ fontSize: 11, fontWeight: 700, color: notifAccess ? 'var(--positive)' : 'rgba(var(--text-rgb),0.4)', flexShrink: 0 }}>
@@ -307,11 +319,34 @@ export function Settings() {
             </div>
             <button
               className="card"
-              style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
+              style={{ marginTop: 10, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
               onClick={openNotificationAccessSettings}
             >
               {notifAccess ? 'Manage in Android Settings' : 'Grant Notification Access'}
             </button>
+
+            {isAppCloseCaptureSupported() && (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(var(--text-rgb),0.08)' }}>
+                  <div style={{ paddingRight: 12 }}>
+                    <div style={{ fontSize: 13, fontWeight: 500 }}>Prompt when GPay/BHIM closes</div>
+                    <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2, lineHeight: 1.5 }}>
+                      Backstop for payments the notification misses — asks "did you just pay?" the moment you leave either app. Reply right in the notification, e.g. "paid 30 for egg puff from sbi", and it's logged and categorized automatically. Only watches which app is in front, never what's on screen.
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: appCloseAccess ? 'var(--positive)' : 'rgba(var(--text-rgb),0.4)', flexShrink: 0 }}>
+                    {appCloseAccess ? 'ON' : 'OFF'}
+                  </div>
+                </div>
+                <button
+                  className="card"
+                  style={{ marginTop: 10, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
+                  onClick={openAppCloseAccessSettings}
+                >
+                  {appCloseAccess ? 'Manage in Android Settings' : 'Grant Accessibility Access'}
+                </button>
+              </>
+            )}
           </div>
         )}
 

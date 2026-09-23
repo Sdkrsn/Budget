@@ -10,6 +10,7 @@ const categorySeed: Category[] = [
   { name: 'Shopping', emoji: '🛍️', color: '#e66767', kind: 'expense', inSpendChart: true },
   { name: 'Health', emoji: '💊', color: '#008300', kind: 'expense', inSpendChart: true },
   { name: 'Travel', emoji: '✈️', color: '#2a93b0', kind: 'expense', inSpendChart: true },
+  { name: 'Loan', emoji: '🤝', color: '#a3763f', kind: 'expense', inSpendChart: false },
   { name: 'Misc', emoji: '•••', color: '#6f6e78', kind: 'expense', inSpendChart: true },
   { name: 'Invest', emoji: '📈', color: '#4fd1c5', kind: 'invest', inSpendChart: false },
   { name: 'Income', emoji: '💰', color: '#32d74b', kind: 'income', inSpendChart: false },

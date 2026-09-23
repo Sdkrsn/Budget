@@ -189,3 +189,12 @@ export function TargetIcon({ size = 19, color = 'currentColor', strokeWidth = 1.
     </svg>
   );
 }
+
+export function SwapIcon({ size = 19, color = 'currentColor', strokeWidth = 1.7 }: IconProps) {
+  return (
+    <svg {...base(size)} stroke={color} strokeWidth={strokeWidth}>
+      <path d="M4 8h13M13 4l4 4-4 4" />
+      <path d="M20 16H7M11 20l-4-4 4-4" />
+    </svg>
+  );
+}

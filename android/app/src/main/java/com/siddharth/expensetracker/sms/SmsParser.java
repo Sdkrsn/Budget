@@ -33,6 +33,7 @@ final class SmsParser {
 
     static final String PREFS = "sms_reader_prefs";
     static final String KEY_RECENT = "recent_amounts";
+    static final String KEY_LAST_CAPTURE_TS = "last_capture_ts";
     static final String CHANNEL_ID = "sms_capture";
     private static final long DEDUPE_WINDOW_MS = 5 * 60 * 1000;
 
@@ -132,6 +133,16 @@ final class SmsParser {
             fresh.put(entry);
         } catch (Exception ignored) {}
         prefs.edit().putString(KEY_RECENT, fresh.toString()).apply();
+    }
+
+    /** Marks that a real transaction was just captured (SMS or UPI-app notification) — lets
+     *  AppCloseWatcherService skip its own "did you just pay?" prompt when this already fired. */
+    static void rememberCaptureNow(SharedPreferences prefs) {
+        prefs.edit().putLong(KEY_LAST_CAPTURE_TS, System.currentTimeMillis()).apply();
+    }
+
+    static boolean hadRecentCapture(SharedPreferences prefs, long now, long windowMs) {
+        return (now - prefs.getLong(KEY_LAST_CAPTURE_TS, 0)) < windowMs;
     }
 
     private static JSONArray readJsonArray(SharedPreferences prefs, String key) {
