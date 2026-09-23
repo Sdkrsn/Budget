@@ -71,7 +71,7 @@ export function CategoryModal({ category, onClose }: { category?: Category; onCl
                 style={{
                   width: 32, height: 32, borderRadius: '50%', background: s,
                   border: color === s ? '2.5px solid #ffffff' : '2.5px solid transparent',
-                  boxShadow: color === s ? '0 0 0 2px rgba(255,255,255,0.15)' : 'none',
+                  boxShadow: color === s ? '0 0 0 2px rgba(var(--text-rgb),0.15)' : 'none',
                 }}
               />
             ))}
@@ -88,11 +88,11 @@ export function CategoryModal({ category, onClose }: { category?: Category; onCl
             style={{
               marginTop: 10, width: '100%', height: 48, borderRadius: 16, fontSize: 13, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-              color: confirmingDelete ? '#ff6b5b' : 'rgba(255,255,255,0.5)',
+              color: confirmingDelete ? 'var(--negative)' : 'rgba(var(--text-rgb),0.5)',
             }}
             onClick={() => (confirmingDelete ? handleDelete() : setConfirmingDelete(true))}
           >
-            <TrashIcon size={13} color={confirmingDelete ? '#ff6b5b' : 'rgba(255,255,255,0.5)'} />
+            <TrashIcon size={13} color={confirmingDelete ? 'var(--negative)' : 'rgba(var(--text-rgb),0.5)'} />
             {confirmingDelete ? 'Tap again to delete (past transactions kept)' : 'Delete Category'}
           </button>
         )}

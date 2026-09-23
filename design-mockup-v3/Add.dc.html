@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', -apple-system, system-ui, "Segoe UI", sans-serif; }
+  .display { font-family: 'Space Grotesk', -apple-system, system-ui, sans-serif; }
+  .flat { background: #ffffff; border: 1px solid rgba(20,18,15,0.10); }
+</style>
+</helmet>
+
+<div style="width:375px; height:844px; position:relative; overflow:hidden; background:#f5f2ea; color:#14120f;">
+
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.012 0"></feColorMatrix></filter>
+  </svg>
+  <div style="position:absolute; inset:0; filter:url(#grain); pointer-events:none;"></div>
+
+  <div style="position:relative; padding:28px 22px 0 22px; height:100%; display:flex; flex-direction:column;">
+
+    <!-- header -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div class="flat" style="width:36px; height:36px; border-radius:13px; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#14120f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </div>
+      <div class="display" style="font-size:15px; font-weight:700;">Confirm Transaction</div>
+      <div style="width:36px; height:36px;"></div>
+    </div>
+
+    <!-- auto-capture pill -->
+    <div style="display:flex; justify-content:center; margin-top:16px;">
+      <div style="display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; background:#dd5f18;">
+        <span style="width:6px; height:6px; border-radius:50%; background:#ffffff;"></span>
+        <span style="font-size:11px; color:#ffffff; font-weight:700;">Auto-captured from SBI</span>
+      </div>
+    </div>
+
+    <!-- amount (editable — pre-filled from capture) -->
+    <div style="display:flex; flex-direction:column; align-items:center; margin-top:22px;">
+      <div class="display tabular" style="font-size:56px; font-weight:800; letter-spacing:-0.03em; display:flex; align-items:flex-start; line-height:1; border-bottom:3px solid #d4ff5c; padding-bottom:4px;">
+        <span style="font-size:26px; margin-top:11px; color:rgba(20,18,15,0.4);">&#8377;</span>64
+      </div>
+      <div style="font-size:11.5px; color:rgba(20,18,15,0.42); margin-top:9px; font-weight:600;">Amount from SMS &mdash; tap to correct it</div>
+    </div>
+
+    <!-- account selector -->
+    <div style="margin-top:24px;">
+      <div style="font-size:11px; color:rgba(20,18,15,0.45); font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:9px;">Account</div>
+      <div style="display:flex; gap:8px; overflow:hidden;">
+        <div class="flat" style="padding:9px 14px; border-radius:100px; font-size:12px; color:rgba(20,18,15,0.6); font-weight:600; flex-shrink:0;">Axis</div>
+        <div class="flat" style="padding:9px 14px; border-radius:100px; font-size:12px; color:rgba(20,18,15,0.6); font-weight:600; flex-shrink:0;">IndusInd</div>
+        <div style="padding:9px 14px; border-radius:100px; font-size:12px; font-weight:800; flex-shrink:0; background:#dd5f18; color:#ffffff;">SBI</div>
+      </div>
+    </div>
+
+    <!-- category grid -->
+    <div style="margin-top:22px;">
+      <div style="font-size:11px; color:rgba(20,18,15,0.45); font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:9px;">Category</div>
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:9px 6px;">
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div style="width:52px; height:52px; border-radius:17px; background:#dd5f18; display:flex; align-items:center; justify-content:center; font-size:21px;">&#127828;</div>
+          <span style="font-size:9.5px; color:#14120f; font-weight:700;">Food</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128663;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Transport</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#127968;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Rent</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128156;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">GF</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#129504;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Therapy</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128717;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Shopping</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128257;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Subs</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128138;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Health</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center; font-size:21px;">&#9992;&#65039;</div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Travel</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div style="width:52px; height:52px; border-radius:17px; background:#6237d6; display:flex; align-items:center; justify-content:center; font-size:21px;">&#128200;</div>
+          <span style="font-size:9.5px; color:#14120f; font-weight:700;">Invest</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <div class="flat" style="width:52px; height:52px; border-radius:17px; display:flex; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="rgba(20,18,15,0.5)" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"></circle><circle cx="12" cy="12" r="1.3"></circle><circle cx="19" cy="12" r="1.3"></circle></svg>
+          </div>
+          <span style="font-size:9.5px; color:rgba(20,18,15,0.55); font-weight:600;">Misc</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- note -->
+    <div style="margin-top:18px;">
+      <div class="flat" style="border-radius:16px; padding:12px 16px; font-size:12.5px; color:rgba(20,18,15,0.4); font-weight:500;">Add a note (optional)</div>
+    </div>
+
+    <div style="flex:1;"></div>
+
+    <!-- confirm button -->
+    <div style="padding-bottom:30px;">
+      <div class="display" style="height:54px; border-radius:18px; background:#14120f; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#d4ff5c;">
+        Confirm &#8377;64
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

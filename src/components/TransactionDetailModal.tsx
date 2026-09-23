@@ -53,12 +53,12 @@ export function TransactionDetailModal({
             className="tabular"
             style={{
               fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', marginTop: 12,
-              color: transaction.sign === 1 ? '#32d74b' : '#ffffff',
+              color: transaction.sign === 1 ? 'var(--positive)' : '#ffffff',
             }}
           >
             {formatSigned(transaction.amount, transaction.sign)}
           </div>
-          <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: 'rgba(var(--text-rgb),0.5)', marginTop: 4 }}>
             {transaction.note ?? category?.name ?? 'Transaction'}
           </div>
         </div>
@@ -89,7 +89,7 @@ export function TransactionDetailModal({
         {transaction.rawSmsText && (
           <>
             <div className="receipt-divider" />
-            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.4)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            <div style={{ fontSize: 10.5, color: 'rgba(var(--text-rgb),0.4)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Original message
             </div>
             <div className="receipt-sms">{transaction.rawSmsText}</div>
@@ -101,7 +101,7 @@ export function TransactionDetailModal({
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button
             className="card"
-            style={{ flex: 1, height: 46, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: '#e5e4ea' }}
+            style={{ flex: 1, height: 46, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
             onClick={() => setEditing(true)}
           >
             Edit
@@ -111,13 +111,13 @@ export function TransactionDetailModal({
             style={{
               flex: 1, height: 46, borderRadius: 14, fontSize: 12.5, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-              color: confirmingDelete ? '#ff6b5b' : '#e5e4ea',
+              color: confirmingDelete ? 'var(--negative)' : 'var(--text)',
               background: confirmingDelete ? 'rgba(255,107,91,0.14)' : undefined,
               border: confirmingDelete ? '1px solid rgba(255,107,91,0.4)' : undefined,
             }}
             onClick={() => (confirmingDelete ? handleDelete() : setConfirmingDelete(true))}
           >
-            <TrashIcon size={13} color={confirmingDelete ? '#ff6b5b' : '#e5e4ea'} />
+            <TrashIcon size={13} color={confirmingDelete ? 'var(--negative)' : 'var(--text)'} />
             {confirmingDelete ? 'Confirm delete' : 'Delete'}
           </button>
         </div>

@@ -21,7 +21,7 @@ export function QuickUpdateValueModal({ account, onClose }: { account: Account; 
             <CloseIcon size={14} />
           </button>
         </div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', marginBottom: 14, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: 'rgba(var(--text-rgb),0.45)', marginBottom: 14, lineHeight: 1.5 }}>
           Check the current value in Groww and pop it in here — no login needed.
         </div>
         <div className="field">

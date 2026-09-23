@@ -105,7 +105,7 @@ export function CardIcon({ size = 16, color = '#6fa5ea', strokeWidth = 1.6 }: Ic
   );
 }
 
-export function DotsIcon({ size = 18, color = 'rgba(255,255,255,0.5)', strokeWidth = 1.8 }: IconProps) {
+export function DotsIcon({ size = 18, color = 'rgba(var(--text-rgb),0.5)', strokeWidth = 1.8 }: IconProps) {
   return (
     <svg {...base(size)} stroke={color} strokeWidth={strokeWidth}>
       <circle cx="5" cy="12" r="1.3" fill={color} stroke="none" />

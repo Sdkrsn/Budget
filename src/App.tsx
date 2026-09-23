@@ -4,7 +4,6 @@ import { seedIfEmpty } from './db/seed';
 import { backfillAccountBalances, fixCategoryColors } from './lib/migrations';
 import { syncApprovedSms } from './lib/smsSync';
 import { PrivacyProvider } from './lib/privacy';
-import { TabBar } from './components/TabBar';
 import { FloatingAddButton } from './components/FloatingAddButton';
 import { Home } from './screens/Home';
 import { Analytics } from './screens/Analytics';
@@ -22,7 +21,6 @@ function TabbedLayout() {
         <Outlet />
       </div>
       <FloatingAddButton />
-      <TabBar />
     </>
   );
 }

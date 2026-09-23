@@ -70,7 +70,7 @@ export function SpendLineChart({ values, xLabels }: SpendLineChartProps) {
   if (!hasData) {
     return (
       <div style={{ height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.35)' }}>No spending recorded yet.</span>
+        <span style={{ fontSize: 12.5, color: 'rgba(var(--text-rgb),0.35)' }}>No spending recorded yet.</span>
       </div>
     );
   }
@@ -99,14 +99,14 @@ export function SpendLineChart({ values, xLabels }: SpendLineChartProps) {
         </linearGradient>
       </defs>
 
-      <line x1={0} y1={TOP} x2={WIDTH} y2={TOP} stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
-      <line x1={0} y1={(TOP + BASELINE) / 2} x2={WIDTH} y2={(TOP + BASELINE) / 2} stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
-      <line x1={0} y1={BASELINE} x2={WIDTH} y2={BASELINE} stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
+      <line x1={0} y1={TOP} x2={WIDTH} y2={TOP} stroke="rgba(var(--text-rgb),0.07)" strokeWidth={1} />
+      <line x1={0} y1={(TOP + BASELINE) / 2} x2={WIDTH} y2={(TOP + BASELINE) / 2} stroke="rgba(var(--text-rgb),0.07)" strokeWidth={1} />
+      <line x1={0} y1={BASELINE} x2={WIDTH} y2={BASELINE} stroke="rgba(var(--text-rgb),0.07)" strokeWidth={1} />
 
-      <text x={2} y={TOP - 3} fontSize="8.5" fill="rgba(255,255,255,0.3)">
+      <text x={2} y={TOP - 3} fontSize="8.5" fill="rgba(var(--text-rgb),0.3)">
         {formatINR(max)}
       </text>
-      <text x={2} y={(TOP + BASELINE) / 2 - 3} fontSize="8.5" fill="rgba(255,255,255,0.3)">
+      <text x={2} y={(TOP + BASELINE) / 2 - 3} fontSize="8.5" fill="rgba(var(--text-rgb),0.3)">
         {formatINR(max / 2)}
       </text>
 
@@ -115,7 +115,7 @@ export function SpendLineChart({ values, xLabels }: SpendLineChartProps) {
 
       {xLabels.map((label, i) =>
         label ? (
-          <text key={i} x={points[i]?.x ?? 0} y={HEIGHT - 4} fontSize="9" fill="rgba(255,255,255,0.35)" textAnchor="middle">
+          <text key={i} x={points[i]?.x ?? 0} y={HEIGHT - 4} fontSize="9" fill="rgba(var(--text-rgb),0.35)" textAnchor="middle">
             {label}
           </text>
         ) : null
@@ -123,9 +123,9 @@ export function SpendLineChart({ values, xLabels }: SpendLineChartProps) {
 
       {hovered && hoveredValue != null && (
         <g style={{ pointerEvents: 'none' }}>
-          <line x1={hovered.x} y1={TOP} x2={hovered.x} y2={BASELINE} stroke="rgba(255,255,255,0.28)" strokeWidth={1} strokeDasharray="2 3" />
+          <line x1={hovered.x} y1={TOP} x2={hovered.x} y2={BASELINE} stroke="rgba(var(--text-rgb),0.28)" strokeWidth={1} strokeDasharray="2 3" />
           <circle cx={hovered.x} cy={hovered.y} r={4} fill="#3987e5" stroke="#0c0c0e" strokeWidth={1.5} />
-          <rect x={tooltipX} y={2} width={tooltipWidth} height={20} rx={8} fill="#1c1c20" stroke="rgba(255,255,255,0.12)" />
+          <rect x={tooltipX} y={2} width={tooltipWidth} height={20} rx={8} fill="#1c1c20" stroke="rgba(var(--text-rgb),0.12)" />
           <text x={tooltipX + tooltipWidth / 2} y={15} fontSize="10.5" fontWeight={700} fill="#ffffff" textAnchor="middle">
             {formatINR(hoveredValue)}
           </text>

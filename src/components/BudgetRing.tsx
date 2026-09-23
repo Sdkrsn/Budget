@@ -5,7 +5,7 @@ export function BudgetRing({ ratio, color, size = 44, strokeWidth = 4.5 }: { rat
   const center = size / 2;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <circle cx={center} cy={center} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={strokeWidth} />
+      <circle cx={center} cy={center} r={r} fill="none" stroke="rgba(var(--text-rgb),0.08)" strokeWidth={strokeWidth} />
       <circle
         cx={center}
         cy={center}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', -apple-system, system-ui, "Segoe UI", sans-serif; }
+  .display { font-family: 'Space Grotesk', -apple-system, system-ui, sans-serif; }
+  .flat { background: #ffffff; border: 1px solid rgba(20,18,15,0.10); }
+</style>
+</helmet>
+
+<div style="width:375px; height:844px; position:relative; overflow:hidden; background:#f5f2ea; color:#14120f;">
+
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.012 0"></feColorMatrix></filter>
+  </svg>
+  <div style="position:absolute; inset:0; filter:url(#grain); pointer-events:none;"></div>
+
+  <div style="position:relative; padding:28px 22px 0 22px; height:100%; display:flex; flex-direction:column;">
+
+    <!-- header -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div class="display" style="font-size:25px; font-weight:700; letter-spacing:-0.02em;">Analytics</div>
+      <div class="flat" style="display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:100px; font-size:12px; font-weight:700;">
+        September 2026
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="rgba(20,18,15,0.5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+    </div>
+
+    <!-- income / expense stat row -->
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <div class="flat" style="flex:1; border-radius:18px; padding:14px;">
+        <div style="font-size:11px; color:rgba(20,18,15,0.45); font-weight:600;">Income</div>
+        <div class="display" style="font-size:19px; font-weight:700; margin-top:5px;">&#8377;95,000</div>
+        <div style="display:flex; align-items:center; gap:3px; margin-top:5px; font-size:10.5px; color:#1c8f5c; font-weight:700;">
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" transform="rotate(180 12 12)"></path></svg>
+          12% vs last mo.
+        </div>
+      </div>
+      <div class="flat" style="flex:1; border-radius:18px; padding:14px;">
+        <div style="font-size:11px; color:rgba(20,18,15,0.45); font-weight:600;">Expenses</div>
+        <div class="display" style="font-size:19px; font-weight:700; margin-top:5px;">&#8377;28,450</div>
+        <div style="display:flex; align-items:center; gap:3px; margin-top:5px; font-size:10.5px; color:#1c8f5c; font-weight:700;">
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+          8% vs last mo.
+        </div>
+      </div>
+    </div>
+
+    <!-- investments performance -->
+    <div style="border-radius:18px; padding:14px 16px; margin-top:12px; display:flex; align-items:center; justify-content:space-between; background:#6237d6;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:16px;">&#128200;</div>
+        <div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.7);">Investments &middot; Groww</div>
+          <div class="display" style="font-size:16px; font-weight:700; margin-top:2px; color:#ffffff;">&#8377;57,530</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="display" style="font-size:13px; font-weight:800; color:#d4ff5c;">&#8593;19.9%</div>
+        <div style="font-size:10px; color:rgba(255,255,255,0.6); margin-top:2px;">&#8377;48,000 invested</div>
+      </div>
+    </div>
+
+    <!-- donut -->
+    <div class="flat" style="border-radius:20px; padding:16px; margin-top:12px;">
+      <div class="display" style="font-size:14px; font-weight:700; margin-bottom:11px;">Spend by Category</div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <svg viewBox="0 0 150 150" width="116" height="116" style="flex-shrink:0;">
+          <g transform="rotate(-90 75 75)">
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#3454e6" stroke-width="22" stroke-dasharray="140.7 261.4" stroke-dashoffset="0"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#dd5f18" stroke-width="22" stroke-dasharray="80.4 321.7" stroke-dashoffset="-140.7"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#1c8f5c" stroke-width="22" stroke-dasharray="40.2 361.9" stroke-dashoffset="-221.1"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#c9a415" stroke-width="22" stroke-dasharray="20.1 382.0" stroke-dashoffset="-261.3"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#c23a7a" stroke-width="22" stroke-dasharray="60.3 341.8" stroke-dashoffset="-281.4"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#6237d6" stroke-width="22" stroke-dasharray="48.3 353.8" stroke-dashoffset="-341.7"></circle>
+            <circle cx="75" cy="75" r="64" fill="none" stroke="#c9c3b4" stroke-width="22" stroke-dasharray="12.1 390.0" stroke-dashoffset="-390.0"></circle>
+          </g>
+          <text x="75" y="71" text-anchor="middle" font-size="9" fill="rgba(20,18,15,0.42)" font-family="Inter,sans-serif">Total</text>
+          <text x="75" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="#14120f" font-family="'Space Grotesk',sans-serif">&#8377;28,450</text>
+        </svg>
+        <div style="display:flex; flex-direction:column; gap:7px; flex:1;">
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#3454e6; display:inline-block;"></span>Rent</span>
+            <span style="color:rgba(20,18,15,0.4);">35%</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#dd5f18; display:inline-block;"></span>Food</span>
+            <span style="color:rgba(20,18,15,0.4);">20%</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#c23a7a; display:inline-block;"></span>GF</span>
+            <span style="color:rgba(20,18,15,0.4);">15%</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#6237d6; display:inline-block;"></span>Therapy</span>
+            <span style="color:rgba(20,18,15,0.4);">12%</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#1c8f5c; display:inline-block;"></span>Transport</span>
+            <span style="color:rgba(20,18,15,0.4);">10%</span>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:11px;">
+            <span style="display:flex; align-items:center; gap:6px; color:rgba(20,18,15,0.75); font-weight:500;"><span style="width:7px; height:7px; border-radius:50%; background:#c9c3b4; display:inline-block;"></span>Other</span>
+            <span style="color:rgba(20,18,15,0.4);">8%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- line chart -->
+    <div class="flat" style="border-radius:20px; padding:16px; margin-top:12px;">
+      <div class="display" style="font-size:14px; font-weight:700; margin-bottom:8px;">Spend Over Time</div>
+      <svg viewBox="0 0 327 140" width="100%" height="112">
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3454e6" stop-opacity="0.18"></stop>
+            <stop offset="100%" stop-color="#3454e6" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="20" x2="327" y2="20" stroke="rgba(20,18,15,0.07)" stroke-width="1"></line>
+        <line x1="0" y1="70" x2="327" y2="70" stroke="rgba(20,18,15,0.07)" stroke-width="1"></line>
+        <line x1="0" y1="120" x2="327" y2="120" stroke="rgba(20,18,15,0.07)" stroke-width="1"></line>
+        <path d="M0,120 C27,90 27,55 54,43.3 C81,32 82,90 109,105 C136,120 136,45 163,20 C190,-5 191,65 218,80 C245,95 245,45 272,33.3 C299,22 300,60 327,70 L327,140 L0,140 Z" fill="url(#areaFill)"></path>
+        <path d="M0,120 C27,90 27,55 54,43.3 C81,32 82,90 109,105 C136,120 136,45 163,20 C190,-5 191,65 218,80 C245,95 245,45 272,33.3 C299,22 300,60 327,70" fill="none" stroke="#3454e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <text x="0" y="138" font-size="9" fill="rgba(20,18,15,0.35)">1</text>
+        <text x="49" y="138" font-size="9" fill="rgba(20,18,15,0.35)">6</text>
+        <text x="103" y="138" font-size="9" fill="rgba(20,18,15,0.35)">11</text>
+        <text x="157" y="138" font-size="9" fill="rgba(20,18,15,0.35)">16</text>
+        <text x="211" y="138" font-size="9" fill="rgba(20,18,15,0.35)">21</text>
+        <text x="265" y="138" font-size="9" fill="rgba(20,18,15,0.35)">26</text>
+        <text x="313" y="138" font-size="9" fill="rgba(20,18,15,0.35)">30</text>
+      </svg>
+    </div>
+
+  </div>
+
+  <!-- tab bar -->
+  <div style="position:absolute; left:22px; right:22px; bottom:22px; height:66px; border-radius:22px; background:#14120f; display:grid; grid-template-columns:repeat(5,1fr); align-items:stretch; padding:0 8px; box-shadow:0 16px 32px -14px rgba(20,18,15,0.4);">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="rgba(245,242,234,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"></path></svg>
+      <span style="font-size:9px; color:rgba(245,242,234,0.5);">Home</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; position:relative;">
+      <div style="position:absolute; width:48px; height:48px; border-radius:15px; background:#d4ff5c;"></div>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#14120f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="position:relative;"><path d="M5 20V12"></path><path d="M12 20V6"></path><path d="M19 20v-9"></path></svg>
+      <span style="font-size:9px; color:#14120f; font-weight:700; position:relative;">Insights</span>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:center;">
+      <div style="width:44px; height:44px; border-radius:50%; background:#d4ff5c; display:flex; align-items:center; justify-content:center; margin-top:-12px; box-shadow:0 8px 18px rgba(212,255,92,0.4);">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#14120f" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="rgba(245,242,234,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h13A1.5 1.5 0 0 1 19 7.5V9H3z"></path><rect x="3" y="9" width="18" height="10" rx="1.5"></rect><circle cx="16" cy="14" r="1.1"></circle></svg>
+      <span style="font-size:9px; color:rgba(245,242,234,0.5);">Accounts</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="rgba(245,242,234,0.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 2"></path></svg>
+      <span style="font-size:9px; color:rgba(245,242,234,0.5);">Goals</span>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>

@@ -1,5 +1,14 @@
 # Expense Tracker — Plan
 
+**Status: Phase 12 (real redesign — flat/bento UI, dual theme) built.**
+
+- **Picked the "flat bento" direction** (of three design-canvas explorations — metallic glass, holographic, flat/bento) and implemented it for real, with both light AND dark theme, not just one static look. Previous rounds recolored the same glass-card look with the same system font stack, which is why they read as "the same" on-device — Android never actually has SF Pro Display, so both prior mockups silently fell back to the same default font regardless of what the CSS asked for.
+- **Real self-hosted fonts** (`@fontsource/space-grotesk` + `@fontsource/inter`, imported in `src/main.tsx`) instead of a system-font stack or a network-dependent Google Fonts `<link>` — matters for an offline-first app that shouldn't need connectivity to render its own UI.
+- **Full light/dark theme system** (`src/styles/global.css`): semantic CSS custom properties (`--bg`, `--text`, `--text-NN`, `--card-bg`, `--ink`/`--ink-text` for the always-dark chip surfaces like the tab bar, `--accent`/`--accent-text` for the lime highlight, `--positive`/`--negative`) redefined per theme via `@media (prefers-color-scheme: dark)` (system default) and `:root[data-theme]` (explicit override) — flat cards (no more glass/blur), lime-and-ink-black brand system, bento 2-column account grid on Home replacing the horizontal card carousel. `src/lib/theme.ts` + a new "Appearance" card in Settings (System/Light/Dark) persist the explicit choice.
+- **Every hardcoded `rgba(255,255,255,X)` / stray hex text color across every screen** (109 occurrences) was swept to theme-aware tokens (`rgba(var(--text-rgb),X)`, `var(--positive)`, `var(--negative)`, `var(--link)`, etc.) via a scripted pass, not hand-edited one by one — this is what makes every screen (Accounts, Analytics, Goals, Investments, Settings, Add/Confirm, all modals), not just Home, actually legible in both themes instead of just the flagship screen looking right.
+- Verified with a headless-Chromium screenshot pass (Playwright, since `chromium-cli` wasn't available in this environment) across Home/Accounts/Analytics/Add/Settings/Goals/Investments in both color schemes — zero console errors, confirmed visually legible and on-brand in both light and dark before calling it done.
+- Three design-canvas directions remain live for reference/comparison if you want to revisit: [metallic](https://claude.ai/artifact/1abVB5svzNncBHy6ntdutX), [holographic](https://claude.ai/artifact/ShZWdvFBmmE9yyyEUSRpLK), [flat/bento](https://claude.ai/artifact/6jMZdq2TJm9sdGmGFEbEVh) (the one actually built).
+
 ## Parked ideas (discussed, not built)
 
 - **Jarvis (personal AI assistant) integration** — the app is local-only (Dexie/IndexedDB, no backend), so any bridge has to go through something the app can already do or add cheaply. Options discussed, from least to most work:

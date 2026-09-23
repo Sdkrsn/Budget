@@ -19,7 +19,6 @@ const accountSeed: Account[] = [
   { name: 'Axis Bank', type: 'bank', last4: '0000', dotColor: '#3987e5', balance: 0 },
   { name: 'IndusInd Bank', type: 'bank', last4: '0000', dotColor: '#199e70', balance: 0 },
   { name: 'SBI', type: 'bank', last4: '0000', dotColor: '#c98500', balance: 0 },
-  { name: 'SBI Metro Card', type: 'credit_card', last4: '0000', dotColor: '#9085e9', balance: 0 },
 ];
 
 async function writeStarterData() {

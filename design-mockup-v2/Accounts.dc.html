@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "SF Pro Display", system-ui, "Segoe UI", sans-serif; }
+  a { color: #ffb08a; } a:hover { color: #ffc4a6; }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.09);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</helmet>
+
+<div style="width:375px; height:844px; position:relative; overflow:hidden; background:#0a0807; color:#ffffff;">
+
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.016 0"></feColorMatrix></filter>
+  </svg>
+  <div style="position:absolute; inset:0; filter:url(#grain); pointer-events:none;"></div>
+  <div style="position:absolute; top:-120px; right:-80px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, rgba(255,107,91,0.16), transparent 70%); pointer-events:none;"></div>
+
+  <div style="position:relative; padding:26px 20px 0 20px; height:100%; display:flex; flex-direction:column;">
+
+    <!-- header -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="font-size:22px; font-weight:800; letter-spacing:-0.025em;">Your Cards</div>
+      <div class="glass" style="width:36px; height:36px; border-radius:13px; display:flex; align-items:center; justify-content:center; color:#e5e0dc;">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"></path></svg>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <span style="font-size:11px; color:rgba(255,255,255,0.4);">Across 4 accounts</span>
+      <span class="tabular" style="font-size:11px; color:rgba(255,255,255,0.4);"> &middot; &#8377;1,78,150 total</span>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:14px; margin-top:18px; overflow-y:auto; padding-bottom:14px;">
+
+      <!-- Axis — Ocean Holo -->
+      <div style="border-radius:28px; padding:22px; position:relative; overflow:hidden; height:144px;
+                  background:linear-gradient(135deg,#2dd4bf 0%,#38bdf8 35%,#818cf8 70%,#c084fc 100%);
+                  box-shadow:0 22px 40px -20px rgba(56,189,248,0.45);">
+        <div style="position:absolute; inset:0; background:linear-gradient(200deg, rgba(10,8,7,0.05) 0%, rgba(10,8,7,0.5) 100%);"></div>
+        <div style="position:absolute; top:-40%; left:-15%; width:160%; height:180%; background:linear-gradient(115deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 26%); transform:rotate(-8deg); pointer-events:none;"></div>
+        <div style="position:relative; font-size:10.5px; letter-spacing:0.06em; color:rgba(255,255,255,0.88); font-weight:700;">AXIS BANK</div>
+        <div style="position:relative; display:flex; align-items:flex-end; justify-content:space-between; margin-top:28px;">
+          <div>
+            <div style="font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; text-shadow:0 1px 8px rgba(0,0,0,0.25);">&#8377;42,180</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.75); margin-top:4px; letter-spacing:0.06em; font-weight:600;">Savings &middot; &#8226;&#8226;&#8226;&#8226;&nbsp;4521</div>
+          </div>
+          <div style="font-size:10px; color:rgba(255,255,255,0.65); text-align:right; font-weight:500;">Salary credited<br>2 days ago</div>
+        </div>
+      </div>
+
+      <!-- IndusInd — Forest Holo -->
+      <div style="border-radius:28px; padding:22px; position:relative; overflow:hidden; height:144px;
+                  background:linear-gradient(135deg,#4ade80 0%,#2dd4bf 40%,#38bdf8 75%,#818cf8 100%);
+                  box-shadow:0 22px 40px -20px rgba(45,212,191,0.45);">
+        <div style="position:absolute; inset:0; background:linear-gradient(200deg, rgba(10,8,7,0.05) 0%, rgba(10,8,7,0.5) 100%);"></div>
+        <div style="position:absolute; top:-40%; left:-15%; width:160%; height:180%; background:linear-gradient(115deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 26%); transform:rotate(-8deg); pointer-events:none;"></div>
+        <div style="position:relative; font-size:10.5px; letter-spacing:0.06em; color:rgba(255,255,255,0.88); font-weight:700;">INDUSIND BANK</div>
+        <div style="position:relative; display:flex; align-items:flex-end; justify-content:space-between; margin-top:28px;">
+          <div>
+            <div style="font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; text-shadow:0 1px 8px rgba(0,0,0,0.25);">&#8377;65,900</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.75); margin-top:4px; letter-spacing:0.06em; font-weight:600;">Savings &middot; &#8226;&#8226;&#8226;&#8226;&nbsp;1187</div>
+          </div>
+          <div style="font-size:10px; color:rgba(255,255,255,0.65); text-align:right; font-weight:500;">Dinner<br>Yesterday</div>
+        </div>
+      </div>
+
+      <!-- SBI — Sunset Holo -->
+      <div style="border-radius:28px; padding:22px; position:relative; overflow:hidden; height:144px;
+                  background:linear-gradient(135deg,#fbbf24 0%,#fb923c 35%,#f472b6 70%,#c084fc 100%);
+                  box-shadow:0 22px 40px -20px rgba(251,146,60,0.45);">
+        <div style="position:absolute; inset:0; background:linear-gradient(200deg, rgba(10,8,7,0.05) 0%, rgba(10,8,7,0.5) 100%);"></div>
+        <div style="position:absolute; top:-40%; left:-15%; width:160%; height:180%; background:linear-gradient(115deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 26%); transform:rotate(-8deg); pointer-events:none;"></div>
+        <div style="position:relative; font-size:10.5px; letter-spacing:0.06em; color:rgba(255,255,255,0.88); font-weight:700;">SBI</div>
+        <div style="position:relative; display:flex; align-items:flex-end; justify-content:space-between; margin-top:28px;">
+          <div>
+            <div style="font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; text-shadow:0 1px 8px rgba(0,0,0,0.25);">&#8377;12,540</div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.75); margin-top:4px; letter-spacing:0.06em; font-weight:600;">Savings &middot; &#8226;&#8226;&#8226;&#8226;&nbsp;9042</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="width:5px; height:5px; border-radius:50%; background:#eaffef;"></span>
+            <span style="font-size:9.5px; color:rgba(255,255,255,0.75); font-weight:600;">Capture on</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Groww — Aurora Holo -->
+      <div class="glass" style="border-radius:28px; padding:18px;">
+        <div style="display:flex; align-items:center; gap:13px;">
+          <div style="width:42px; height:42px; border-radius:15px; background:linear-gradient(135deg,#34d399,#a78bfa); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;">&#128200;</div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="font-size:13.5px; font-weight:700;">Groww &middot; Investments</div>
+              <div style="font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums;">&#8377;57,530</div>
+            </div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.4); margin-top:3px;">Mutual Funds &middot; Stocks</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,0.07);">
+          <span style="font-size:10.5px; color:rgba(255,255,255,0.4);">&#8377;48,000 invested</span>
+          <span style="font-size:12px; font-weight:800; color:#8ff0ac;">&#8593; &#8377;9,530 &middot; 19.9%</span>
+        </div>
+      </div>
+
+      <!-- add account -->
+      <div style="height:52px; border-radius:20px; border:1.5px dashed rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; gap:8px; color:rgba(255,255,255,0.4); font-size:12.5px; font-weight:600; margin-bottom:10px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        Add Account
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- tab bar -->
+  <div class="glass" style="position:absolute; left:22px; right:22px; bottom:22px; height:68px; border-radius:24px; display:grid; grid-template-columns:repeat(5,1fr); align-items:stretch; padding:0 8px; box-shadow:0 20px 40px -20px rgba(0,0,0,0.7);">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"></path></svg>
+      <span style="font-size:9px; color:rgba(255,255,255,0.4);">Home</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12"></path><path d="M12 20V6"></path><path d="M19 20v-9"></path></svg>
+      <span style="font-size:9px; color:rgba(255,255,255,0.4);">Insights</span>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:center;">
+      <div style="width:46px; height:46px; border-radius:18px; background:linear-gradient(135deg,#ff6b5b,#ffb648); display:flex; align-items:center; justify-content:center; margin-top:-14px; box-shadow:0 10px 22px rgba(255,107,91,0.5);">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <div style="position:absolute; width:52px; height:52px; border-radius:18px; background:linear-gradient(135deg,rgba(255,107,91,0.2),rgba(255,182,72,0.16)); box-shadow:inset 0 0 0 1px rgba(255,150,100,0.3), 0 0 18px rgba(255,120,90,0.22);"></div>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="position:relative;"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h13A1.5 1.5 0 0 1 19 7.5V9H3z"></path><rect x="3" y="9" width="18" height="10" rx="1.5"></rect><circle cx="16" cy="14" r="1.1"></circle></svg>
+      <span style="font-size:9px; color:#ffffff; font-weight:700; position:relative;">Accounts</span>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l3 2"></path></svg>
+      <span style="font-size:9px; color:rgba(255,255,255,0.4);">Goals</span>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>

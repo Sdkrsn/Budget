@@ -34,7 +34,7 @@ export function Donut({ data, centerLabel, centerValue, selectedIndex = null, on
     <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={{ flexShrink: 0, overflow: 'visible' }}>
       <g transform={`rotate(-90 ${center} ${center})`}>
         {total === 0 ? (
-          <circle cx={center} cy={center} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={strokeWidth} />
+          <circle cx={center} cy={center} r={r} fill="none" stroke="rgba(var(--text-rgb),0.08)" strokeWidth={strokeWidth} />
         ) : (
           data.map((slice, i) => {
             if (slice.value <= 0) return null;
@@ -67,7 +67,7 @@ export function Donut({ data, centerLabel, centerValue, selectedIndex = null, on
           })
         )}
       </g>
-      <text x={center} y={center - 4} textAnchor="middle" fontSize="9" fill="rgba(255,255,255,0.4)" fontFamily="-apple-system,system-ui,sans-serif">
+      <text x={center} y={center - 4} textAnchor="middle" fontSize="9" fill="rgba(var(--text-rgb),0.4)" fontFamily="-apple-system,system-ui,sans-serif">
         {centerLabel}
       </text>
       <text x={center} y={center + 12} textAnchor="middle" fontSize="13" fontWeight={700} fill="#ffffff" fontFamily="-apple-system,system-ui,sans-serif">

@@ -5,7 +5,7 @@ export function FloatingAddButton() {
   const navigate = useNavigate();
   return (
     <button className="fab-floating" onClick={() => navigate('/add')} aria-label="Add transaction">
-      <PlusIcon color="#c3b8f7" strokeWidth={2.4} />
+      <PlusIcon color="var(--accent-text)" strokeWidth={2.6} />
     </button>
   );
 }

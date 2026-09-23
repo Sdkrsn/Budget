@@ -63,7 +63,7 @@ export function GoalModal({ goal, onClose }: { goal?: Goal; onClose: () => void 
                 onClick={() => setEmoji(e)}
                 style={{
                   width: 38, height: 38, borderRadius: 12, fontSize: 17, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: emoji === e ? 'rgba(144,133,233,0.22)' : 'rgba(255,255,255,0.06)',
+                  background: emoji === e ? 'rgba(144,133,233,0.22)' : 'rgba(var(--text-rgb),0.06)',
                   border: emoji === e ? '1.5px solid rgba(144,133,233,0.6)' : '1.5px solid transparent',
                 }}
               >
@@ -98,11 +98,11 @@ export function GoalModal({ goal, onClose }: { goal?: Goal; onClose: () => void 
             style={{
               marginTop: 10, width: '100%', height: 48, borderRadius: 16, fontSize: 13, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-              color: confirmingDelete ? '#ff6b5b' : 'rgba(255,255,255,0.5)',
+              color: confirmingDelete ? 'var(--negative)' : 'rgba(var(--text-rgb),0.5)',
             }}
             onClick={() => (confirmingDelete ? handleDelete() : setConfirmingDelete(true))}
           >
-            <TrashIcon size={13} color={confirmingDelete ? '#ff6b5b' : 'rgba(255,255,255,0.5)'} />
+            <TrashIcon size={13} color={confirmingDelete ? 'var(--negative)' : 'rgba(var(--text-rgb),0.5)'} />
             {confirmingDelete ? 'Tap again to permanently delete' : 'Delete Goal'}
           </button>
         )}

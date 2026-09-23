@@ -102,6 +102,7 @@ export function AddConfirm() {
       await db.transactions.update(pendingTx.id!, {
         accountId: finalAccountId,
         categoryId,
+        amount: finalAmount,
         note: note || undefined,
         status: 'confirmed',
         balanceApplied: true,
@@ -180,25 +181,19 @@ export function AddConfirm() {
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 22 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 26, marginTop: 9, color: 'rgba(255,255,255,0.4)' }}>₹</span>
-            {isPending ? (
-              <div className="tabular" style={{ fontSize: 54, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1 }}>
-                {amount ? Number(amount).toLocaleString('en-IN') : '0'}
-              </div>
-            ) : (
-              <input
-                className="amount-input tabular"
-                style={{ width: 220 }}
-                inputMode="numeric"
-                placeholder="0"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
-                autoFocus
-              />
-            )}
+            <span style={{ fontSize: 26, marginTop: 9, color: 'rgba(var(--text-rgb),0.4)' }}>₹</span>
+            <input
+              className="amount-input tabular"
+              style={{ width: 220 }}
+              inputMode="numeric"
+              placeholder="0"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
+              autoFocus={!isPending}
+            />
           </div>
-          <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.35)', marginTop: 8 }}>
-            {isPending ? 'Amount from SMS' : 'Tap to edit amount'}
+          <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.35)', marginTop: 8 }}>
+            {isPending && Number(amount) === pendingTx?.amount ? 'Amount from SMS — tap to correct it' : 'Tap to edit amount'}
           </div>
         </div>
 
@@ -212,7 +207,7 @@ export function AddConfirm() {
             ))}
           </div>
           {isPending && accountId !== pendingTx?.accountId && (
-            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.35)', marginTop: 6 }}>
+            <div style={{ fontSize: 10.5, color: 'rgba(var(--text-rgb),0.35)', marginTop: 6 }}>
               Originally guessed as {pendingAccount?.name} — tap a different account above to correct it.
             </div>
           )}

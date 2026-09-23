@@ -19,6 +19,7 @@ import { backfillAccountBalances } from '../lib/migrations';
 import { exportBackupJSON, exportTransactionsCSV } from '../lib/exportData';
 import { usePrivacy } from '../lib/privacy';
 import { haptics } from '../lib/haptics';
+import { getThemePreference, setThemePreference, type ThemePreference } from '../lib/theme';
 
 function Switch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -44,6 +45,13 @@ export function Settings() {
   const [smsCapture, setSmsCapture] = useState(false);
   const [notifAccess, setNotifAccess] = useState(false);
   const [bigPurchase, setBigPurchaseState] = useState(getBigPurchaseSettings());
+  const [themePref, setThemePref] = useState<ThemePreference>(getThemePreference());
+
+  function handleThemeChange(pref: ThemePreference) {
+    haptics.light();
+    setThemePref(pref);
+    setThemePreference(pref);
+  }
 
   const categories = useLiveQuery(() => db.categories.where('kind').equals('expense').toArray(), []);
 
@@ -191,9 +199,25 @@ export function Settings() {
           <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>Settings</div>
         </div>
 
-        <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 22, border: '1px solid rgba(57,135,229,0.35)' }}>
+        <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 22 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>Appearance</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {(['system', 'light', 'dark'] as ThemePreference[]).map((pref) => (
+              <button
+                key={pref}
+                className={`pill ${themePref === pref ? 'active' : ''}`}
+                style={{ flex: 1, justifyContent: 'center', padding: '9px 0', textTransform: 'capitalize' }}
+                onClick={() => handleThemeChange(pref)}
+              >
+                {pref}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14, border: '1px solid rgba(57,135,229,0.35)' }}>
           <div style={{ fontSize: 14, fontWeight: 600 }}>Account Balances</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
             If a transaction was ever logged without lowering (or raising) its account's balance, this catches it up — no manual re-entry.
           </div>
           <button className="btn-primary" style={{ marginTop: 14, height: 44 }} onClick={handleRecalculateBalances}>
@@ -207,15 +231,15 @@ export function Settings() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ paddingRight: 12 }}>
               <div style={{ fontSize: 13, fontWeight: 500 }}>Budget alerts</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 }}>Notify when a category hits its monthly limit</div>
+              <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2 }}>Notify when a category hits its monthly limit</div>
             </div>
             <Switch on={budgetAlerts} onToggle={toggleBudgetAlerts} />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(var(--text-rgb),0.08)' }}>
             <div style={{ paddingRight: 12 }}>
               <div style={{ fontSize: 13, fontWeight: 500 }}>Daily reminder</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 }}>A nudge to log today's spending</div>
+              <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2 }}>A nudge to log today's spending</div>
             </div>
             <Switch on={dailyReminder} onToggle={toggleDailyReminder} />
           </div>
@@ -237,7 +261,7 @@ export function Settings() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ paddingRight: 12 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>Hide numbers</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
                 Mask balances and amounts everywhere as •••••• — tap the eye icon to reveal with your fingerprint.
               </div>
             </div>
@@ -250,7 +274,7 @@ export function Settings() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ paddingRight: 12 }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>SMS Auto-Capture</div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4, lineHeight: 1.5 }}>
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
                   When a card debit SMS arrives, you'll get a notification asking to Approve or Decline it — approved ones land in your Pending tray.
                 </div>
               </div>
@@ -259,7 +283,7 @@ export function Settings() {
             {smsCapture && (
               <button
                 className="card"
-                style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: '#e5e4ea' }}
+                style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
                 onClick={handleCheckNow}
               >
                 Check for new transactions now
@@ -273,17 +297,17 @@ export function Settings() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ paddingRight: 12 }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>GPay Auto-Capture</div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4, lineHeight: 1.5 }}>
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
                   For banks that don't text for UPI payments (like SBI) — reads Google Pay's own payment notification the instant it appears instead. Needs "Notification access", granted from Android Settings.
                 </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: notifAccess ? '#32d74b' : 'rgba(255,255,255,0.4)', flexShrink: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: notifAccess ? 'var(--positive)' : 'rgba(var(--text-rgb),0.4)', flexShrink: 0 }}>
                 {notifAccess ? 'ON' : 'OFF'}
               </div>
             </div>
             <button
               className="card"
-              style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: '#e5e4ea' }}
+              style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
               onClick={openNotificationAccessSettings}
             >
               {notifAccess ? 'Manage in Android Settings' : 'Grant Notification Access'}
@@ -293,7 +317,7 @@ export function Settings() {
 
         <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
           <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Categories & Budgets</div>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 1.5, marginBottom: 8 }}>
+          <div style={{ fontSize: 12, color: 'rgba(var(--text-rgb),0.45)', lineHeight: 1.5, marginBottom: 8 }}>
             Tap a category to rename it, change its color, or delete it. Set a monthly limit on the right — leave blank for no limit.
           </div>
           {categories?.map((c) => (
@@ -317,7 +341,7 @@ export function Settings() {
           ))}
 
           <button className="btn-ghost" style={{ marginTop: 14 }} onClick={() => setShowAddCategory(true)}>
-            <PlusIcon size={14} color="rgba(255,255,255,0.4)" />
+            <PlusIcon size={14} color="rgba(var(--text-rgb),0.4)" />
             Add Category
           </button>
         </div>
@@ -326,7 +350,7 @@ export function Settings() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ paddingRight: 12 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>Auto-rebalance big purchases</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 4, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
                 When an expense crosses the threshold below, automatically pull that much out of a non-priority category's budget for the month.
               </div>
             </div>
@@ -336,7 +360,7 @@ export function Settings() {
           {bigPurchase.enabled && (
             <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginBottom: 6 }}>Trigger amount (₹)</div>
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginBottom: 6 }}>Trigger amount (₹)</div>
                 <input
                   inputMode="numeric"
                   style={{ width: '100%' }}
@@ -345,7 +369,7 @@ export function Settings() {
                 />
               </div>
               <div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', marginBottom: 6 }}>Take budget from</div>
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginBottom: 6 }}>Take budget from</div>
                 <select
                   value={bigPurchase.categoryId ?? ''}
                   onChange={(e) => updateBigPurchase({ categoryId: e.target.value ? Number(e.target.value) : null })}
@@ -363,7 +387,7 @@ export function Settings() {
 
         <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
           <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Backup & Restore</div>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'rgba(var(--text-rgb),0.45)', lineHeight: 1.5 }}>
             Everything here lives only on this device. Export a backup before switching phones or reinstalling.
           </div>
 
@@ -373,7 +397,7 @@ export function Settings() {
 
           <button
             className="card"
-            style={{ marginTop: 10, width: '100%', height: 50, borderRadius: 16, fontSize: 13.5, fontWeight: 600, color: '#e5e4ea' }}
+            style={{ marginTop: 10, width: '100%', height: 50, borderRadius: 16, fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}
             onClick={handleExportCsv}
           >
             Export Transactions (CSV)
@@ -381,7 +405,7 @@ export function Settings() {
 
           <button
             className="card"
-            style={{ marginTop: 10, width: '100%', height: 50, borderRadius: 16, fontSize: 13.5, fontWeight: 600, color: '#e5e4ea' }}
+            style={{ marginTop: 10, width: '100%', height: 50, borderRadius: 16, fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}
             onClick={() => fileInputRef.current?.click()}
           >
             Import Backup
@@ -401,29 +425,29 @@ export function Settings() {
 
         <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
           <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Reset Data</div>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'rgba(var(--text-rgb),0.45)', lineHeight: 1.5 }}>
             Wipes every account, category and transaction on this device and starts clean. Export a backup first if you want to keep anything.
           </div>
           <button
             style={{
               marginTop: 16, width: '100%', height: 50, borderRadius: 16, fontSize: 13.5, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              background: confirmingReset ? 'rgba(255,107,91,0.16)' : 'rgba(255,255,255,0.06)',
+              background: confirmingReset ? 'rgba(255,107,91,0.16)' : 'rgba(var(--text-rgb),0.06)',
               border: `1px solid ${confirmingReset ? 'rgba(255,107,91,0.4)' : 'var(--hairline)'}`,
-              color: confirmingReset ? '#ff6b5b' : '#e5e4ea',
+              color: confirmingReset ? 'var(--negative)' : 'var(--text)',
             }}
             onClick={() => (confirmingReset ? handleReset() : setConfirmingReset(true))}
           >
-            <TrashIcon size={14} color={confirmingReset ? '#ff6b5b' : '#e5e4ea'} />
+            <TrashIcon size={14} color={confirmingReset ? 'var(--negative)' : 'var(--text)'} />
             {confirmingReset ? 'Tap again to permanently reset' : 'Reset All Data'}
           </button>
         </div>
 
         {status && (
-          <div style={{ fontSize: 11.5, color: '#8fbaff', marginTop: 14, lineHeight: 1.5 }}>{status}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--link)', marginTop: 14, lineHeight: 1.5 }}>{status}</div>
         )}
 
-        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 18, lineHeight: 1.6 }}>
+        <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.3)', marginTop: 18, lineHeight: 1.6 }}>
           Expense Tracker · local-only, no account, no cloud sync.
         </div>
       </div>
