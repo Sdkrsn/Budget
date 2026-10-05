@@ -18,7 +18,8 @@ export function EditTransactionModal({ transaction, onClose }: { transaction: Tr
 
   if (!accounts || !categories) return null;
 
-  const incomeCategory = categories.find((c) => c.kind === 'income');
+  const incomeTags = categories.filter((c) => c.kind === 'income');
+  const incomeCategory = incomeTags.find((c) => c.name === 'Income') ?? incomeTags[0];
   const selectableCategories = categories.filter((c) => c.kind !== 'income');
   const canSave = Number(amount) > 0 && (sign === 1 || categoryId != null);
 
@@ -29,7 +30,7 @@ export function EditTransactionModal({ transaction, onClose }: { transaction: Tr
       accountId,
       amount: Number(amount),
       sign,
-      categoryId: sign === 1 ? incomeCategory?.id ?? null : categoryId,
+      categoryId: sign === 1 ? categoryId ?? incomeCategory?.id ?? null : categoryId,
       note: note || undefined,
       date,
     });
@@ -48,10 +49,10 @@ export function EditTransactionModal({ transaction, onClose }: { transaction: Tr
 
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
           <div className="card" style={{ display: 'flex', padding: 3, borderRadius: 100 }}>
-            <button className={`pill ${sign === -1 ? 'active' : ''}`} style={{ padding: '7px 16px' }} onClick={() => setSign(-1)}>
+            <button className={`pill ${sign === -1 ? 'active' : ''}`} style={{ padding: '7px 16px' }} onClick={() => { setSign(-1); setCategoryId(null); }}>
               Expense
             </button>
-            <button className={`pill ${sign === 1 ? 'active' : ''}`} style={{ padding: '7px 16px' }} onClick={() => setSign(1)}>
+            <button className={`pill ${sign === 1 ? 'active' : ''}`} style={{ padding: '7px 16px' }} onClick={() => { setSign(1); setCategoryId(null); }}>
               Income
             </button>
           </div>
@@ -71,11 +72,11 @@ export function EditTransactionModal({ transaction, onClose }: { transaction: Tr
           </select>
         </div>
 
-        {sign === -1 && (
+        {(sign === 1 || sign === -1) && (
           <div className="field">
-            <label>Category</label>
+            <label>{sign === 1 ? 'Income source' : 'Category'}</label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: '9px 6px' }}>
-              {selectableCategories.map((c) => {
+              {(sign === 1 ? incomeTags : selectableCategories).map((c) => {
                 const selected = categoryId === c.id;
                 return (
                   <button key={c.id} className={`category-chip ${selected ? 'selected' : ''}`} onClick={() => { haptics.light(); setCategoryId(c.id!); }}>

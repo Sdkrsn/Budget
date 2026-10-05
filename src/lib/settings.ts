@@ -5,6 +5,7 @@ const KEYS = {
   notifiedBudgets: 'expense.settings.notifiedBudgets', // "categoryId:YYYY-MM" set already alerted this month
   privacyMode: 'expense.settings.privacyMode',
   bigPurchase: 'expense.settings.bigPurchase',
+  dismissedSubscriptions: 'expense.settings.dismissedSubscriptions', // "categoryId:amount" set the user said "not a subscription" to
 } as const;
 
 export interface BigPurchaseSettings {
@@ -89,4 +90,55 @@ export function markBudgetNotified(categoryId: number, monthRef: Date) {
   if (!set.includes(key)) set.push(key);
   // keep it small — only remember the last ~50 alerts
   localStorage.setItem(KEYS.notifiedBudgets, JSON.stringify(set.slice(-50)));
+}
+
+/** Un-marks a category as "already alerted" this month — used after "Finish & Reset" so a
+ *  fresh overage past the reset point can prompt again, instead of staying silenced. */
+export function clearBudgetNotified(categoryId: number, monthRef: Date) {
+  const raw = localStorage.getItem(KEYS.notifiedBudgets);
+  if (!raw) return;
+  try {
+    const set: string[] = JSON.parse(raw);
+    const key = notifiedKey(categoryId, monthRef);
+    localStorage.setItem(KEYS.notifiedBudgets, JSON.stringify(set.filter((k) => k !== key)));
+  } catch {
+    // ignore
+  }
+}
+
+function subscriptionCandidateKey(categoryId: number | null, amount: number): string {
+  return `${categoryId ?? 'none'}:${amount}`;
+}
+
+export function isSubscriptionCandidateDismissed(categoryId: number | null, amount: number): boolean {
+  const raw = localStorage.getItem(KEYS.dismissedSubscriptions);
+  if (!raw) return false;
+  try {
+    const set: string[] = JSON.parse(raw);
+    return set.includes(subscriptionCandidateKey(categoryId, amount));
+  } catch {
+    return false;
+  }
+}
+
+export function dismissSubscriptionCandidate(categoryId: number | null, amount: number) {
+  const raw = localStorage.getItem(KEYS.dismissedSubscriptions);
+  let set: string[] = [];
+  try {
+    set = raw ? JSON.parse(raw) : [];
+  } catch {
+    set = [];
+  }
+  const key = subscriptionCandidateKey(categoryId, amount);
+  if (!set.includes(key)) set.push(key);
+  localStorage.setItem(KEYS.dismissedSubscriptions, JSON.stringify(set.slice(-100)));
+}
+
+export function getLastCaptureAccountId(): number | null {
+  const v = Number(localStorage.getItem('expense.settings.lastCaptureAccountId'));
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+export function setLastCaptureAccountId(accountId: number) {
+  localStorage.setItem('expense.settings.lastCaptureAccountId', String(accountId));
 }

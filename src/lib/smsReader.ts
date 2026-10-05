@@ -5,6 +5,7 @@ interface ApprovedSmsItem {
   sign: 1 | -1;
   acctSuffix: string | null;
   raw: string;
+  bankHint: string;
   ts: number;
 }
 

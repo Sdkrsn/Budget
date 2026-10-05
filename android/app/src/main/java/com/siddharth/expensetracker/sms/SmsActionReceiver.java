@@ -34,6 +34,7 @@ public class SmsActionReceiver extends BroadcastReceiver {
     public static final String EXTRA_SIGN = "sign";
     public static final String EXTRA_ACCT_SUFFIX = "acct_suffix";
     public static final String EXTRA_RAW = "raw";
+    public static final String EXTRA_BANK_HINT = "bank_hint";
     public static final String EXTRA_NOTIF_ID = "notif_id";
 
     /** Key of the RemoteInput attached to the "Log it" action — read back via RemoteInput.getResultsFromIntent. */
@@ -55,7 +56,8 @@ public class SmsActionReceiver extends BroadcastReceiver {
             int sign = intent.getIntExtra(EXTRA_SIGN, -1);
             String acctSuffix = intent.getStringExtra(EXTRA_ACCT_SUFFIX);
             String raw = intent.getStringExtra(EXTRA_RAW);
-            enqueueApproved(context, amount, sign, acctSuffix, raw);
+            String bankHint = intent.getStringExtra(EXTRA_BANK_HINT);
+            enqueueApproved(context, amount, sign, acctSuffix, raw, bankHint);
         } else if (ACTION_DECLINE.equals(action)) {
             if (notifId != -1) cancelNotification(context, notifId);
             playTone(ToneGenerator.TONE_PROP_NACK);
@@ -119,7 +121,7 @@ public class SmsActionReceiver extends BroadcastReceiver {
         } catch (Exception ignored) {}
     }
 
-    private void enqueueApproved(Context context, double amount, int sign, String acctSuffix, String raw) {
+    private void enqueueApproved(Context context, double amount, int sign, String acctSuffix, String raw, String bankHint) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         try {
             JSONArray arr = new JSONArray(prefs.getString(KEY_QUEUE, "[]"));
@@ -128,6 +130,7 @@ public class SmsActionReceiver extends BroadcastReceiver {
             entry.put("sign", sign);
             entry.put("acctSuffix", acctSuffix == null ? JSONObject.NULL : acctSuffix);
             entry.put("raw", raw == null ? "" : raw);
+            entry.put("bankHint", bankHint == null ? "" : bankHint);
             entry.put("ts", System.currentTimeMillis());
             arr.put(entry);
             prefs.edit().putString(KEY_QUEUE, arr.toString()).apply();

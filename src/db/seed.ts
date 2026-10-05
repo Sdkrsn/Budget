@@ -1,7 +1,6 @@
 import { db, type Account, type Category } from './db';
 
 const categorySeed: Category[] = [
-  { name: 'Rent', emoji: '🏠', color: '#3987e5', kind: 'expense', inSpendChart: true },
   { name: 'Food', emoji: '🍔', color: '#d95926', kind: 'expense', inSpendChart: true },
   { name: 'Transport', emoji: '🚕', color: '#199e70', kind: 'expense', inSpendChart: true },
   { name: 'Subscriptions', emoji: '🔁', color: '#c98500', kind: 'expense', inSpendChart: true },
@@ -14,6 +13,10 @@ const categorySeed: Category[] = [
   { name: 'Misc', emoji: '•••', color: '#6f6e78', kind: 'expense', inSpendChart: true },
   { name: 'Invest', emoji: '📈', color: '#4fd1c5', kind: 'invest', inSpendChart: false },
   { name: 'Income', emoji: '💰', color: '#32d74b', kind: 'income', inSpendChart: false },
+  { name: 'Salary', emoji: '💼', color: '#1c8f5c', kind: 'income', inSpendChart: false },
+  { name: 'Interest', emoji: '🏦', color: '#2a93b0', kind: 'income', inSpendChart: false },
+  { name: 'Refund', emoji: '↩️', color: '#9085e9', kind: 'income', inSpendChart: false },
+  { name: 'Gift', emoji: '🎁', color: '#d55181', kind: 'income', inSpendChart: false },
 ];
 
 const accountSeed: Account[] = [

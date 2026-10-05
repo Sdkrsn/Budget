@@ -1,5 +1,6 @@
-import { db } from '../db/db';
+import { db, type Account } from '../db/db';
 import { drainApprovedSms, scanForNewSms } from './smsReader';
+import { getLastCaptureAccountId } from './settings';
 
 /**
  * Catches up on SMS: scans the inbox for anything new (pops an approve/decline
@@ -14,6 +15,17 @@ import { drainApprovedSms, scanForNewSms } from './smsReader';
  * first bank account for credits when no account matches — the common case
  * before last4 values are filled in.
  */
+/** Matches an SMS sender address or Gmail sender name (e.g. "AXISBK", "Axis Bank Alerts") to a bank account by its first word. */
+function accountForBankHint(hint: string, accounts: Account[]): Account | undefined {
+  const h = hint.toUpperCase();
+  if (!h) return undefined;
+  return accounts.find((a) => {
+    if (a.type !== 'bank') return false;
+    const key = a.name.split(' ')[0].toUpperCase().slice(0, 5);
+    return key.length >= 3 && h.includes(key);
+  });
+}
+
 export async function syncApprovedSms(): Promise<number> {
   await scanForNewSms();
   const items = await drainApprovedSms();
@@ -28,7 +40,9 @@ export async function syncApprovedSms(): Promise<number> {
     const matched = item.acctSuffix
       ? accounts.find((a) => a.last4 && a.last4 !== '0000' && item.acctSuffix!.endsWith(a.last4))
       : undefined;
-    const account = matched ?? (item.sign < 0 ? card ?? firstBank : firstBank ?? card);
+    const byBank = accountForBankHint(item.bankHint ?? '', accounts);
+    const lastUsed = accounts.find((a) => a.id === getLastCaptureAccountId());
+    const account = matched ?? byBank ?? lastUsed ?? (item.sign < 0 ? card ?? firstBank : firstBank ?? card);
     if (!account) continue;
 
     const exists = await db.transactions

@@ -7,7 +7,17 @@ import { CloseIcon, TrashIcon } from './Icons';
 // "everything else"-style categories, not a competing hue.
 const SWATCHES = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#9085e9', '#e66767', '#008300', '#2a93b0', '#6f6e78'];
 
-export function CategoryModal({ category, onClose }: { category?: Category; onClose: () => void }) {
+export function CategoryModal({
+  category,
+  kind = 'expense',
+  onClose,
+  onCreated,
+}: {
+  category?: Category;
+  kind?: 'expense' | 'income';
+  onClose: () => void;
+  onCreated?: (id: number) => void;
+}) {
   const isEditing = category != null;
   const [name, setName] = useState(category?.name ?? '');
   const [emoji, setEmoji] = useState(category?.emoji ?? '🏷️');
@@ -21,13 +31,14 @@ export function CategoryModal({ category, onClose }: { category?: Category; onCl
     if (isEditing && category?.id != null) {
       await db.categories.update(category.id, { name: name.trim(), emoji: emoji.trim() || '🏷️', color });
     } else {
-      await db.categories.add({
+      const id = await db.categories.add({
         name: name.trim(),
         emoji: emoji.trim() || '🏷️',
         color,
-        kind: 'expense',
-        inSpendChart: true,
+        kind,
+        inSpendChart: kind === 'expense',
       });
+      onCreated?.(id);
     }
     onClose();
   }

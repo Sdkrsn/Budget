@@ -78,6 +78,7 @@ public class SmsReaderPlugin extends Plugin {
                 item.put("sign", o.optInt("sign", -1));
                 item.put("acctSuffix", o.isNull("acctSuffix") ? null : o.optString("acctSuffix", null));
                 item.put("raw", o.optString("raw", ""));
+                item.put("bankHint", o.optString("bankHint", ""));
                 item.put("ts", o.getLong("ts"));
                 results.put(item);
             }

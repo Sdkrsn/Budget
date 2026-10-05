@@ -35,6 +35,7 @@ public class SmsReceiver extends BroadcastReceiver {
         String body = bodyBuilder.toString();
         SmsParser.Transaction txn = SmsParser.extractTransaction(body);
         if (txn == null) return;
+        txn.bankHint = messages[0].getOriginatingAddress();
 
         long now = System.currentTimeMillis();
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

@@ -1,4 +1,4 @@
-import type { Transaction } from '../db/db';
+import type { Subscription, Transaction } from '../db/db';
 
 export interface SubscriptionCandidate {
   amount: number;
@@ -33,4 +33,10 @@ export function detectSubscriptions(transactions: Transaction[]): SubscriptionCa
     });
   }
   return candidates.sort((a, b) => b.amount - a.amount);
+}
+
+/** A candidate and a confirmed Subscription refer to the same recurring charge when their
+ *  category + amount match — the same key detectSubscriptions groups by. */
+export function isCandidateConfirmed(candidate: SubscriptionCandidate, subscriptions: Subscription[]): boolean {
+  return subscriptions.some((s) => s.active && s.categoryId === candidate.categoryId && s.amount === candidate.amount);
 }

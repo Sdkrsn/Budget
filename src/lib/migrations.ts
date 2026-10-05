@@ -63,3 +63,30 @@ export async function ensureLoanCategory(): Promise<void> {
   if (exists) return;
   await db.categories.add({ name: 'Loan', emoji: '🤝', color: '#a3763f', kind: 'expense', inSpendChart: false });
 }
+
+/** Removes the "Rent" starter category from installs seeded before it was dropped — not
+ *  everyone pays rent. Any transaction already filed under it is uncategorized rather than
+ *  deleted, same as manually deleting a category from Settings. */
+export async function removeRentCategory(): Promise<void> {
+  const categories = await db.categories.toArray();
+  const rent = categories.find((c) => c.name.toLowerCase() === 'rent');
+  if (!rent?.id) return;
+  await db.transaction('rw', db.categories, db.transactions, async () => {
+    await db.transactions.where('categoryId').equals(rent.id!).modify({ categoryId: null });
+    await db.categories.delete(rent.id!);
+  });
+}
+
+/** Adds the starter income tags (Salary, Interest, Refund, Gift) to installs seeded before they existed. */
+export async function ensureIncomeTags(): Promise<void> {
+  const categories = await db.categories.toArray();
+  const names = new Set(categories.map((c) => c.name.toLowerCase()));
+  const missing = [
+    { name: 'Salary', emoji: '💼', color: '#1c8f5c' },
+    { name: 'Interest', emoji: '🏦', color: '#2a93b0' },
+    { name: 'Refund', emoji: '↩️', color: '#9085e9' },
+    { name: 'Gift', emoji: '🎁', color: '#d55181' },
+  ].filter((t) => !names.has(t.name.toLowerCase()));
+  if (missing.length === 0) return;
+  await db.categories.bulkAdd(missing.map((t) => ({ ...t, kind: 'income' as const, inSpendChart: false })));
+}

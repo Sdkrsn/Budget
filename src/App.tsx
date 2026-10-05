@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { seedIfEmpty } from './db/seed';
-import { backfillAccountBalances, fixCategoryColors, ensureLoanCategory } from './lib/migrations';
+import { backfillAccountBalances, fixCategoryColors, ensureLoanCategory, removeRentCategory, ensureIncomeTags } from './lib/migrations';
 import { syncApprovedSms } from './lib/smsSync';
 import { syncQuickLogEntries } from './lib/quickLogSync';
 import { PrivacyProvider } from './lib/privacy';
@@ -12,6 +12,7 @@ import { Investments } from './screens/Investments';
 import { Accounts } from './screens/Accounts';
 import { Goals } from './screens/Goals';
 import { Owe } from './screens/Owe';
+import { Subscriptions } from './screens/Subscriptions';
 import { AddConfirm } from './screens/AddConfirm';
 import { Settings } from './screens/Settings';
 
@@ -42,6 +43,8 @@ export default function App() {
     seedIfEmpty()
       .then(() => fixCategoryColors())
       .then(() => ensureLoanCategory())
+      .then(() => removeRentCategory())
+      .then(() => ensureIncomeTags())
       .then(() => backfillAccountBalances())
       .then(() => syncApprovedSms())
       .then(() => syncQuickLogEntries())
@@ -69,6 +72,7 @@ export default function App() {
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/owe" element={<Owe />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
         </Route>
         <Route element={<BareLayout />}>
           <Route path="/add" element={<AddConfirm />} />

@@ -63,6 +63,7 @@ final class SmsParser {
         final double amount;
         final int sign; // +1 credit (money in), -1 debit (money out)
         final String acctSuffix; // trailing digits identifying the account/card, or null
+        String bankHint; // sender address or email sender name — identifies the bank when no digits are present
 
         Transaction(double amount, int sign, String acctSuffix) {
             this.amount = amount;
@@ -228,6 +229,7 @@ final class SmsParser {
         intent.putExtra(SmsActionReceiver.EXTRA_SIGN, txn.sign);
         intent.putExtra(SmsActionReceiver.EXTRA_ACCT_SUFFIX, txn.acctSuffix);
         intent.putExtra(SmsActionReceiver.EXTRA_RAW, rawBody);
+        intent.putExtra(SmsActionReceiver.EXTRA_BANK_HINT, txn.bankHint);
         intent.putExtra(SmsActionReceiver.EXTRA_NOTIF_ID, notifId);
         return PendingIntent.getBroadcast(
             context, requestCode, intent,

@@ -287,7 +287,17 @@ a {
 .scrubbable {
   margin: 0 -22px;
   padding-left: 22px;
-  overflow: hidden;
+  padding-right: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%);
+}
+
+.scrubbable::-webkit-scrollbar {
+  display: none;
 }
 
 .tabular {

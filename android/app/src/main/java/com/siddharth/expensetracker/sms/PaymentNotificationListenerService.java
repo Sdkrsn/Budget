@@ -26,8 +26,13 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
 
     private static final Set<String> WATCHED_PACKAGES = new HashSet<>(Arrays.asList(
         "com.google.android.apps.nbu.paisa.user", // Google Pay (India)
-        "in.org.npci.upiapp"                       // BHIM
+        "in.org.npci.upiapp",                      // BHIM
+        "com.google.android.gm"                    // Gmail — bank alert emails (Axis sends email, not SMS)
     ));
+
+    private static final String PKG_GMAIL = "com.google.android.gm";
+    private static final java.util.regex.Pattern BANK_NAME = java.util.regex.Pattern.compile(
+        "axis|indus|sbi|state bank|hdfc|icici|kotak", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
@@ -57,7 +62,15 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
         String body = combined.toString().trim();
         if (body.isEmpty()) return;
 
-        SmsParser.Transaction txn = UpiNotificationParser.extractTransaction(body);
+        boolean fromGmail = PKG_GMAIL.equals(sbn.getPackageName());
+        SmsParser.Transaction txn;
+        if (fromGmail) {
+            if (!BANK_NAME.matcher(body).find()) return;
+            txn = SmsParser.extractTransaction(body);
+            if (txn != null) txn.bankHint = title != null ? title.toString() : null;
+        } else {
+            txn = UpiNotificationParser.extractTransaction(body);
+        }
         if (txn == null) return;
 
         long now = System.currentTimeMillis();
@@ -66,7 +79,10 @@ public class PaymentNotificationListenerService extends NotificationListenerServ
         SmsParser.rememberAmount(prefs, txn.amount, txn.sign, now);
         SmsParser.rememberCaptureNow(prefs);
 
-        String sourceLabel = sbn.getPackageName().contains("nbu.paisa") ? "a Google Pay notification" : "a BHIM notification";
+        String sourceLabel;
+        if (fromGmail) sourceLabel = "a bank email";
+        else if (sbn.getPackageName().contains("nbu.paisa")) sourceLabel = "a Google Pay notification";
+        else sourceLabel = "a BHIM notification";
         SmsParser.showApprovalNotification(getApplicationContext(), txn, body, now, sourceLabel);
     }
 }

@@ -22,6 +22,11 @@ export function Accounts() {
       .filter((t) => t.accountId === accountId)
       .sort((a, b) => (a.date === b.date ? (b.id! - a.id!) : a.date < b.date ? 1 : -1))[0];
     if (!tx) return 'No activity yet';
+    if (tx.source === 'transfer') {
+      const other = tx.transferAccountId != null ? accounts.find((a) => a.id === tx.transferAccountId) : undefined;
+      const label = tx.sign === 1 ? `Transfer from ${other?.name ?? 'account'}` : `Transfer to ${other?.name ?? 'account'}`;
+      return `${label} · ${formatRelativeDate(tx.date)}`;
+    }
     return `${tx.note ?? 'Transaction'} · ${formatRelativeDate(tx.date)}`;
   };
 

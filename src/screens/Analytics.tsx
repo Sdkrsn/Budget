@@ -6,7 +6,7 @@ import { ChevronLeftIcon, ChevronRightIcon, GearIcon, HomeIcon } from '../compon
 import { Donut } from '../components/Donut';
 import { SpendLineChart } from '../components/SpendLineChart';
 import { formatINR, formatPercent, monthLabel } from '../lib/format';
-import { categoryMapOf, monthTotals, spendByCategory, dailySpend, percentChange, capSlicesWithOther } from '../lib/analytics';
+import { categoryMapOf, monthTotals, spendByCategory, dailySpend, percentChange, capSlicesWithOther, budgetAdjustmentTotal } from '../lib/analytics';
 import { PrivacyToggle } from '../components/PrivacyToggle';
 
 export function Analytics() {
@@ -15,12 +15,13 @@ export function Analytics() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
   const transactions = useLiveQuery(() => db.transactions.toArray(), []);
+  const budgetAdjustments = useLiveQuery(() => db.budgetAdjustments.toArray(), []);
 
   useEffect(() => {
     setSelectedIndex(null);
   }, [monthOffset]);
 
-  if (!categories || !transactions) return null;
+  if (!categories || !transactions || !budgetAdjustments) return null;
 
   const now = new Date();
   const monthRef = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -40,7 +41,7 @@ export function Analytics() {
     .filter((c) => c.monthlyLimit && c.monthlyLimit > 0)
     .map((c) => ({
       category: c,
-      spent: slices.find((s) => s.category.id === c.id)?.value ?? 0,
+      spent: (slices.find((s) => s.category.id === c.id)?.value ?? 0) + budgetAdjustmentTotal(budgetAdjustments, c.id!, monthRef),
       limit: c.monthlyLimit!,
     }));
 

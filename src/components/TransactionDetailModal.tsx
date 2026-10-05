@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import type { Account, Category, Transaction } from '../db/db';
-import { CloseIcon, DotsIcon, TrashIcon } from './Icons';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, type Account, type Category, type Transaction } from '../db/db';
+import { CloseIcon, DotsIcon, SwapIcon, TrashIcon } from './Icons';
 import { formatINR, formatSigned } from '../lib/format';
 import { deleteTransaction } from '../lib/ledger';
 import { EditTransactionModal } from './EditTransactionModal';
@@ -18,6 +19,12 @@ export function TransactionDetailModal({
 }) {
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const isTransfer = transaction.source === 'transfer';
+  const isOwe = transaction.source === 'owe';
+  const otherAccount = useLiveQuery(
+    () => (isTransfer && transaction.transferAccountId != null ? db.accounts.get(transaction.transferAccountId) : undefined),
+    [isTransfer, transaction.transferAccountId]
+  );
   const dateObj = new Date(transaction.date + 'T00:00:00');
   const fullDate = dateObj.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -44,31 +51,40 @@ export function TransactionDetailModal({
             style={{
               width: 56, height: 56, borderRadius: 18, margin: '0 auto', fontSize: 24,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: `${category?.color ?? '#6f6e78'}22`,
+              background: isTransfer ? 'rgba(144,133,233,0.16)' : `${category?.color ?? '#6f6e78'}22`,
             }}
           >
-            {category?.emoji === '•••' ? <DotsIcon size={20} /> : category?.emoji ?? '💳'}
+            {isTransfer ? <SwapIcon size={22} color="#9085e9" /> : category?.emoji === '•••' ? <DotsIcon size={20} /> : category?.emoji ?? '💳'}
           </div>
           <div
             className="tabular"
             style={{
               fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em', marginTop: 12,
-              color: transaction.sign === 1 ? 'var(--positive)' : '#ffffff',
+              color: isTransfer ? 'var(--text)' : transaction.sign === 1 ? 'var(--positive)' : '#ffffff',
             }}
           >
             {formatSigned(transaction.amount, transaction.sign)}
           </div>
           <div style={{ fontSize: 13, color: 'rgba(var(--text-rgb),0.5)', marginTop: 4 }}>
-            {transaction.note ?? category?.name ?? 'Transaction'}
+            {isTransfer
+              ? (transaction.sign === 1 ? `Transfer from ${otherAccount?.name ?? 'account'}` : `Transfer to ${otherAccount?.name ?? 'account'}`)
+              : (transaction.note ?? category?.name ?? 'Transaction')}
           </div>
         </div>
 
         <div className="receipt-divider" />
 
-        <div className="receipt-row">
-          <span className="label">Category</span>
-          <span className="value">{category?.name ?? 'Uncategorized'}</span>
-        </div>
+        {isTransfer ? (
+          <div className="receipt-row">
+            <span className="label">{transaction.sign === 1 ? 'From' : 'To'}</span>
+            <span className="value">{otherAccount?.name ?? '—'}</span>
+          </div>
+        ) : (
+          <div className="receipt-row">
+            <span className="label">Category</span>
+            <span className="value">{category?.name ?? 'Uncategorized'}</span>
+          </div>
+        )}
         <div className="receipt-row">
           <span className="label">Account</span>
           <span className="value">{account?.name ?? '—'}</span>
@@ -83,7 +99,7 @@ export function TransactionDetailModal({
         </div>
         <div className="receipt-row">
           <span className="label">Source</span>
-          <span className="value">{transaction.source === 'sms_auto' ? 'Auto-captured (SMS)' : 'Manual entry'}</span>
+          <span className="value">{isTransfer ? 'Self transfer' : isOwe ? 'IOU (Owe tab)' : transaction.source === 'sms_auto' ? 'Auto-captured (SMS)' : 'Manual entry'}</span>
         </div>
 
         {transaction.rawSmsText && (
@@ -98,14 +114,22 @@ export function TransactionDetailModal({
 
         <div className="receipt-barcode" />
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
-          <button
-            className="card"
-            style={{ flex: 1, height: 46, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
-            onClick={() => setEditing(true)}
-          >
-            Edit
-          </button>
+        {isOwe && (
+          <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.45)', marginTop: 18, textAlign: 'center', lineHeight: 1.5 }}>
+            Edit or delete this from the Owe tab — it keeps the IOU and its balance in sync.
+          </div>
+        )}
+
+        {!isOwe && <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+          {!isTransfer && (
+            <button
+              className="card"
+              style={{ flex: 1, height: 46, borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </button>
+          )}
           <button
             className="card"
             style={{
@@ -120,7 +144,7 @@ export function TransactionDetailModal({
             <TrashIcon size={13} color={confirmingDelete ? 'var(--negative)' : 'var(--text)'} />
             {confirmingDelete ? 'Confirm delete' : 'Delete'}
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

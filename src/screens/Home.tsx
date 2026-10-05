@@ -6,7 +6,8 @@ import { GearIcon, ChevronRightIcon, CardIcon, FlameIcon, RepeatIcon, BarChartIc
 import { formatINR, formatSigned, formatRelativeDate } from '../lib/format';
 import { categoryMapOf, netWorthOf, monthTotals, trailingDailySpend, biggestExpenseOf, spendByCategory, budgetAdjustmentTotal } from '../lib/analytics';
 import { hexToRgba } from '../lib/color';
-import { detectSubscriptions } from '../lib/subscriptions';
+import { detectSubscriptions, isCandidateConfirmed } from '../lib/subscriptions';
+import { isSubscriptionCandidateDismissed } from '../lib/settings';
 import { Money } from '../components/Money';
 import { PrivacyToggle } from '../components/PrivacyToggle';
 import { Sparkline } from '../components/Sparkline';
@@ -49,8 +50,9 @@ export function Home() {
   const categories = useLiveQuery(() => db.categories.toArray(), []);
   const transactions = useLiveQuery(() => db.transactions.toArray(), []);
   const budgetAdjustments = useLiveQuery(() => db.budgetAdjustments.toArray(), []);
+  const confirmedSubs = useLiveQuery(() => db.subscriptions.toArray(), []);
 
-  if (!accounts || !categories || !transactions || !budgetAdjustments) return <HomeSkeleton />;
+  if (!accounts || !categories || !transactions || !budgetAdjustments || !confirmedSubs) return <HomeSkeleton />;
 
   const catMap = categoryMapOf(categories);
   const { cash, investments, netWorth } = netWorthOf(accounts);
@@ -58,7 +60,9 @@ export function Home() {
   const { expense: spentThisMonth } = monthTotals(transactions, catMap, now);
   const sparklineValues = trailingDailySpend(transactions, catMap, 30);
   const biggestExpense = biggestExpenseOf(transactions, catMap, now);
-  const subscriptions = detectSubscriptions(transactions).slice(0, 2);
+  const subscriptions = detectSubscriptions(transactions)
+    .filter((c) => !isCandidateConfirmed(c, confirmedSubs) && !isSubscriptionCandidateDismissed(c.categoryId, c.amount))
+    .slice(0, 2);
   const hasInsights = biggestExpense != null || subscriptions.length > 0;
 
   const monthSlices = spendByCategory(transactions, catMap, now);
@@ -153,25 +157,28 @@ export function Home() {
           )}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, padding: '0 4px' }}>
-          {[
-            { to: '/analytics', label: 'Insights', Icon: BarChartIcon },
-            { to: '/investments', label: 'Invest', Icon: TrendingUpIcon },
-            { to: '/goals', label: 'Goals', Icon: TargetIcon },
-            { to: '/accounts', label: 'Accounts', Icon: WalletIcon },
-            { to: '/owe', label: 'Owe', Icon: SwapIcon },
-          ].map(({ to, label, Icon }) => (
-            <button
-              key={to}
-              onClick={() => navigate(to)}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
-            >
-              <div className="card" style={{ width: 50, height: 50, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon size={19} color="var(--text-70)" />
-              </div>
-              <span style={{ fontSize: 10, color: 'var(--text-55)', fontWeight: 600 }}>{label}</span>
-            </button>
-          ))}
+        <div className="scrubbable" style={{ marginTop: 18 }}>
+          <div style={{ display: 'flex', gap: 18, padding: '0 4px' }}>
+            {[
+              { to: '/analytics', label: 'Insights', Icon: BarChartIcon },
+              { to: '/investments', label: 'Invest', Icon: TrendingUpIcon },
+              { to: '/goals', label: 'Goals', Icon: TargetIcon },
+              { to: '/accounts', label: 'Accounts', Icon: WalletIcon },
+              { to: '/owe', label: 'Owe', Icon: SwapIcon },
+              { to: '/subscriptions', label: 'Subs', Icon: RepeatIcon },
+            ].map(({ to, label, Icon }) => (
+              <button
+                key={to}
+                onClick={() => navigate(to)}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flexShrink: 0 }}
+              >
+                <div className="card" style={{ width: 50, height: 50, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon size={19} color="var(--text-70)" />
+                </div>
+                <span style={{ fontSize: 10, color: 'var(--text-55)', fontWeight: 600 }}>{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
         </div>
 
@@ -260,17 +267,22 @@ export function Home() {
             {subscriptions.length > 0 && (
               <div style={{ marginTop: biggestExpense ? 14 : 0, paddingTop: biggestExpense ? 14 : 0, borderTop: biggestExpense ? '1px solid rgba(var(--text-rgb),0.08)' : 'none' }}>
                 {subscriptions.map((s, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: i > 0 ? 10 : 0 }}>
+                  <button
+                    key={i}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: i > 0 ? 10 : 0, width: '100%', textAlign: 'left' }}
+                    onClick={() => navigate('/subscriptions')}
+                  >
                     <div style={{ width: 30, height: 30, borderRadius: 10, background: 'rgba(144,133,233,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <RepeatIcon size={13} color="#9085e9" />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.45)' }}>Looks recurring · seen {s.count}×</div>
+                      <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.45)' }}>Looks recurring · seen {s.count}× · tap to review</div>
                       <div className="tabular" style={{ fontSize: 13, fontWeight: 700, marginTop: 1 }}>
                         {`${formatINR(s.amount)} · ${s.categoryId != null ? catMap[s.categoryId]?.name ?? 'Uncategorized' : 'Uncategorized'}`}
                       </div>
                     </div>
-                  </div>
+                    <ChevronRightIcon color="rgba(var(--text-rgb),0.3)" />
+                  </button>
                 ))}
               </div>
             )}
@@ -323,25 +335,29 @@ export function Home() {
             {recent.map((t) => {
               const cat = t.categoryId != null ? catMap[t.categoryId] : undefined;
               const account = accountById(t.accountId);
+              const isOwe = t.source === 'owe';
+              const isTransfer = t.source === 'transfer';
+              const otherAccount = isTransfer && t.transferAccountId != null ? accountById(t.transferAccountId) : undefined;
+              const transferTitle = t.sign === 1 ? `Transfer from ${otherAccount?.name ?? 'account'}` : `Transfer to ${otherAccount?.name ?? 'account'}`;
               return (
                 <button
                   key={t.id}
                   className="row-item"
-                  style={{ width: '100%', textAlign: 'left', background: `linear-gradient(90deg, ${hexToRgba(cat?.color ?? '#6f6e78', 0.07)}, transparent 65%)` }}
+                  style={{ width: '100%', textAlign: 'left', background: isTransfer ? 'none' : `linear-gradient(90deg, ${hexToRgba(cat?.color ?? '#6f6e78', 0.07)}, transparent 65%)` }}
                   onClick={() => setSelectedTx(t)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: hexToRgba(cat?.color ?? '#6f6e78', 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
-                      {cat?.emoji ?? '•'}
+                    <div style={{ width: 32, height: 32, borderRadius: 10, background: isTransfer ? 'rgba(144,133,233,0.15)' : hexToRgba(cat?.color ?? '#6f6e78', 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+                      {isTransfer || isOwe ? <SwapIcon size={14} color="#9085e9" /> : (cat?.emoji ?? '•')}
                     </div>
                     <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{t.note ?? cat?.name ?? 'Transaction'}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{isTransfer ? transferTitle : (t.note ?? cat?.name ?? 'Transaction')}</div>
                       <div style={{ fontSize: 10, color: 'rgba(var(--text-rgb),0.38)', marginTop: 1 }}>
-                        {cat?.name} · {account?.name} · {formatRelativeDate(t.date)}
+                        {isTransfer || isOwe ? `${account?.name} · ${formatRelativeDate(t.date)}` : `${cat?.name} · ${account?.name} · ${formatRelativeDate(t.date)}`}
                       </div>
                     </div>
                   </div>
-                  <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: t.sign === 1 ? 'var(--positive)' : 'var(--negative)' }}>
+                  <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: isTransfer ? 'var(--text)' : t.sign === 1 ? 'var(--positive)' : 'var(--negative)' }}>
                     {formatSigned(t.amount, t.sign)}
                   </div>
                 </button>

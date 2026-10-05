@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 
 export type AccountType = 'bank' | 'credit_card' | 'investment';
 export type CategoryKind = 'expense' | 'income' | 'invest';
-export type TxSource = 'manual' | 'sms_auto' | 'quick_log';
+export type TxSource = 'manual' | 'sms_auto' | 'quick_log' | 'transfer' | 'owe';
 export type TxStatus = 'confirmed' | 'pending';
 
 export interface Account {
@@ -39,6 +39,10 @@ export interface Transaction {
   status: TxStatus;
   rawSmsText?: string;
   balanceApplied?: boolean; // whether this transaction's effect has been folded into its account's balance
+  transferAccountId?: number; // transfers only — the account on the OTHER side of this leg
+  transferGroupId?: number; // transfers only — shared by both legs, so they can be edited/deleted together
+  oweId?: number; // IOU-linked legs only — which Owe entry this balance effect belongs to
+  oweLeg?: 'open' | 'settle'; // 'open' when the IOU is created, 'settle' when it's paid back
 }
 
 export interface Goal {
@@ -61,6 +65,20 @@ export interface BudgetAdjustment {
   note?: string;
 }
 
+/** A confirmed recurring charge — distinct from the raw "same amount seen twice" heuristic in
+ *  lib/subscriptions.ts, which only detects candidates. Confirming one here gives it a name,
+ *  an expected renewal day, and (optionally) a reminder before it renews. */
+export interface Subscription {
+  id?: number;
+  name: string;
+  emoji: string;
+  amount: number;
+  categoryId: number | null;
+  renewalDay: number; // 1-31, day of month it typically renews
+  active: boolean; // false once cancelled — kept for history, excluded from totals/reminders
+  createdAt: string;
+}
+
 export type OweDirection = 'they_owe_me' | 'i_owe_them';
 
 /** A manually-tracked IOU — deliberately separate from Transaction/Account: it's a receivable
@@ -73,6 +91,8 @@ export interface Owe {
   note?: string;
   date: string; // ISO date
   settled: boolean;
+  accountId?: number; // lent: account the money left. borrowed: account it arrived in.
+  settleAccountId?: number; // account the repayment went through, set when settled
 }
 
 class ExpenseDB extends Dexie {
@@ -82,6 +102,7 @@ class ExpenseDB extends Dexie {
   goals!: Table<Goal, number>;
   budgetAdjustments!: Table<BudgetAdjustment, number>;
   owes!: Table<Owe, number>;
+  subscriptions!: Table<Subscription, number>;
 
   constructor() {
     super('expenseTrackerDB');
@@ -104,6 +125,24 @@ class ExpenseDB extends Dexie {
       goals: '++id',
       budgetAdjustments: '++id, categoryId, month',
       owes: '++id, direction, settled',
+    });
+    this.version(4).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date',
+      goals: '++id',
+      budgetAdjustments: '++id, categoryId, month',
+      owes: '++id, direction, settled',
+      subscriptions: '++id',
+    });
+    this.version(5).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date, transferGroupId',
+      goals: '++id',
+      budgetAdjustments: '++id, categoryId, month',
+      owes: '++id, direction, settled',
+      subscriptions: '++id',
     });
   }
 }

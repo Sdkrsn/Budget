@@ -43,6 +43,7 @@ public final class SmsScanner {
             Telephony.Sms.Inbox.CONTENT_URI, projection, selection, selectionArgs, Telephony.Sms.DATE + " ASC"
         )) {
             if (cursor == null) return;
+            int addressIdx = cursor.getColumnIndex(Telephony.Sms.ADDRESS);
             int bodyIdx = cursor.getColumnIndex(Telephony.Sms.BODY);
             int dateIdx = cursor.getColumnIndex(Telephony.Sms.DATE);
 
@@ -54,6 +55,7 @@ public final class SmsScanner {
                 SmsParser.Transaction txn = SmsParser.extractTransaction(body);
                 android.util.Log.i(TAG, "Row date=" + date + " txn=" + (txn == null ? "null" : (txn.sign + "/" + txn.amount)));
                 if (txn == null) continue;
+                txn.bankHint = cursor.getString(addressIdx);
 
                 if (SmsParser.isRecentDuplicate(prefs, txn.amount, txn.sign, date)) {
                     android.util.Log.i(TAG, "Skipping duplicate amount=" + txn.amount);

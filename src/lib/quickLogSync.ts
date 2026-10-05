@@ -2,6 +2,7 @@ import { db } from '../db/db';
 import { drainQuickLogEntries } from './smsReader';
 import { parseQuickLogText } from './quickLogParser';
 import { applyToBalance } from './ledger';
+import { getLastCaptureAccountId } from './settings';
 
 /**
  * Drains free-text replies typed into the App-Close prompt's "Log it" box and turns each into
@@ -25,7 +26,8 @@ export async function syncQuickLogEntries(): Promise<number> {
     const parsed = parseQuickLogText(entry.text, categories, accounts);
     if (!parsed) continue;
 
-    const accountId = parsed.accountId ?? (parsed.sign < 0 ? card?.id ?? firstBank?.id : firstBank?.id ?? card?.id);
+    const lastUsedId = getLastCaptureAccountId();
+    const accountId = parsed.accountId ?? (lastUsedId != null && accounts.some((a) => a.id === lastUsedId) ? lastUsedId : parsed.sign < 0 ? card?.id ?? firstBank?.id : firstBank?.id ?? card?.id);
     if (!accountId) continue;
 
     const confirmed = parsed.categoryId != null;

@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 
 const DAILY_REMINDER_ID = 9001;
 const BUDGET_ALERT_BASE_ID = 20000;
+const SUBSCRIPTION_ALERT_BASE_ID = 30000;
 
 function isNative(): boolean {
   return Capacitor.isNativePlatform();
@@ -35,6 +36,36 @@ export async function scheduleDailyReminder(hour: number) {
 export async function cancelDailyReminder() {
   if (!isNative()) return;
   await LocalNotifications.cancel({ notifications: [{ id: DAILY_REMINDER_ID }] });
+}
+
+/** Reminds the day before a subscription's usual renewal day, every month (the "on" schedule
+ *  repeats automatically at that granularity, same as scheduleDailyReminder's daily repeat). */
+export async function scheduleSubscriptionRenewal(subscriptionId: number, name: string, amount: number, renewalDay: number) {
+  if (!isNative()) return;
+  const reminderDay = renewalDay > 1 ? renewalDay - 1 : 1;
+  await LocalNotifications.cancel({ notifications: [{ id: SUBSCRIPTION_ALERT_BASE_ID + subscriptionId }] });
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: SUBSCRIPTION_ALERT_BASE_ID + subscriptionId,
+        title: `${name} renews soon`,
+        body: `₹${Math.round(amount).toLocaleString('en-IN')} usually goes out around the ${renewalDay}${ordinalSuffix(renewalDay)}.`,
+        schedule: { on: { day: reminderDay, hour: 10, minute: 0 }, allowWhileIdle: true },
+      },
+    ],
+  });
+}
+
+export async function cancelSubscriptionRenewal(subscriptionId: number) {
+  if (!isNative()) return;
+  await LocalNotifications.cancel({ notifications: [{ id: SUBSCRIPTION_ALERT_BASE_ID + subscriptionId }] });
+}
+
+function ordinalSuffix(day: number): string {
+  if (day % 10 === 1 && day !== 11) return 'st';
+  if (day % 10 === 2 && day !== 12) return 'nd';
+  if (day % 10 === 3 && day !== 13) return 'rd';
+  return 'th';
 }
 
 export async function fireBudgetAlert(categoryId: number, categoryName: string, spent: number, limit: number) {

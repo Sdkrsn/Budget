@@ -7,11 +7,14 @@ import { OweModal } from '../components/OweModal';
 import { formatINR, formatRelativeDate } from '../lib/format';
 import { PrivacyToggle } from '../components/PrivacyToggle';
 import { haptics } from '../lib/haptics';
+import { addOweLeg, removeOweLegs } from '../lib/ledger';
+import { OweSettleModal } from '../components/OweSettleModal';
 
 export function Owe() {
   const navigate = useNavigate();
   const [showAdd, setShowAdd] = useState(false);
   const [editingOwe, setEditingOwe] = useState<Owe | null>(null);
+  const [settlingOwe, setSettlingOwe] = useState<Owe | null>(null);
   const owes = useLiveQuery(() => db.owes.toArray(), []);
 
   if (!owes) return null;
@@ -22,9 +25,15 @@ export function Owe() {
   const owedToMe = active.filter((o) => o.direction === 'they_owe_me').reduce((sum, o) => sum + o.amount, 0);
   const iOwe = active.filter((o) => o.direction === 'i_owe_them').reduce((sum, o) => sum + o.amount, 0);
 
-  async function toggleSettled(o: Owe) {
-    haptics.success();
-    await db.owes.update(o.id!, { settled: !o.settled });
+  async function reopen(o: Owe) {
+    haptics.light();
+    await removeOweLegs(o.id!, 'settle');
+    await db.owes.update(o.id!, { settled: false, settleAccountId: undefined });
+  }
+
+  function onSettleTap(o: Owe) {
+    if (o.settled) reopen(o);
+    else setSettlingOwe(o);
   }
 
   return (
@@ -87,7 +96,7 @@ export function Owe() {
                     <button
                       className="pill"
                       style={{ padding: '6px 12px', fontSize: 11, fontWeight: 600, flexShrink: 0 }}
-                      onClick={() => toggleSettled(o)}
+                      onClick={() => onSettleTap(o)}
                     >
                       Settle
                     </button>
@@ -119,7 +128,7 @@ export function Owe() {
                       <button
                         className="pill"
                         style={{ padding: '5px 10px', fontSize: 10.5, fontWeight: 600, flexShrink: 0 }}
-                        onClick={() => toggleSettled(o)}
+                        onClick={() => onSettleTap(o)}
                       >
                         Reopen
                       </button>
@@ -134,6 +143,7 @@ export function Owe() {
 
       {showAdd && <OweModal onClose={() => setShowAdd(false)} />}
       {editingOwe && <OweModal owe={editingOwe} onClose={() => setEditingOwe(null)} />}
+      {settlingOwe && <OweSettleModal owe={settlingOwe} onClose={() => setSettlingOwe(null)} />}
     </div>
   );
 }
