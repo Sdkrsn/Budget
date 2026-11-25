@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 const DAILY_REMINDER_ID = 9001;
 const BUDGET_ALERT_BASE_ID = 20000;
 const SUBSCRIPTION_ALERT_BASE_ID = 30000;
+const SIP_ALERT_BASE_ID = 40000;
 
 function isNative(): boolean {
   return Capacitor.isNativePlatform();
@@ -59,6 +60,28 @@ export async function scheduleSubscriptionRenewal(subscriptionId: number, name: 
 export async function cancelSubscriptionRenewal(subscriptionId: number) {
   if (!isNative()) return;
   await LocalNotifications.cancel({ notifications: [{ id: SUBSCRIPTION_ALERT_BASE_ID + subscriptionId }] });
+}
+
+/** Fires on the SIP's debit day itself (not the day before) — the point is to tell you
+ *  money is about to leave today, so you're not surprised by the bank SMS. */
+export async function scheduleSipReminder(sipId: number, fundName: string, amount: number, sipDay: number) {
+  if (!isNative()) return;
+  await LocalNotifications.cancel({ notifications: [{ id: SIP_ALERT_BASE_ID + sipId }] });
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: SIP_ALERT_BASE_ID + sipId,
+        title: `${fundName} SIP today`,
+        body: `₹${Math.round(amount).toLocaleString('en-IN')} will be debited today for your SIP.`,
+        schedule: { on: { day: sipDay, hour: 9, minute: 0 }, allowWhileIdle: true },
+      },
+    ],
+  });
+}
+
+export async function cancelSipReminder(sipId: number) {
+  if (!isNative()) return;
+  await LocalNotifications.cancel({ notifications: [{ id: SIP_ALERT_BASE_ID + sipId }] });
 }
 
 function ordinalSuffix(day: number): string {

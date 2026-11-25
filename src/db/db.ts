@@ -1,8 +1,9 @@
 import Dexie, { type Table } from 'dexie';
 
 export type AccountType = 'bank' | 'credit_card' | 'investment';
+export type SpendRole = 'spending' | 'goals' | 'emergency';
 export type CategoryKind = 'expense' | 'income' | 'invest';
-export type TxSource = 'manual' | 'sms_auto' | 'quick_log' | 'transfer' | 'owe';
+export type TxSource = 'manual' | 'sms_auto' | 'quick_log' | 'transfer' | 'owe' | 'sip';
 export type TxStatus = 'confirmed' | 'pending';
 
 export interface Account {
@@ -14,6 +15,7 @@ export interface Account {
   icon?: string; // custom emoji; falls back to a type-based default when unset
   balance: number; // bank: balance, credit_card: outstanding (positive number owed), investment: current value
   investedAmount?: number; // investment accounts only
+  spendRole?: SpendRole; // bank accounts only — which pot this is, for Safe to Spend
 }
 
 export interface Category {
@@ -79,6 +81,22 @@ export interface Subscription {
   createdAt: string;
 }
 
+/** A recurring monthly mutual-fund/stock investment — reminds you on the debit day and lets
+ *  you edit the amount/day/fund later, same spirit as Subscription but for money going OUT
+ *  into an investment rather than a recurring expense. */
+export interface Sip {
+  id?: number;
+  fundName: string; // e.g. "Motilal Oswal Midcap Fund"
+  emoji: string;
+  amount: number;
+  sipDay: number; // 1-31, day of month it debits
+  accountId: number | null; // bank account it debits from
+  investmentAccountId?: number | null; // optional investment account this SIP contributes to
+  active: boolean;
+  createdAt: string;
+  lastRunMonth?: string; // 'YYYY-MM' of the last month this SIP auto-posted a transaction for
+}
+
 export type OweDirection = 'they_owe_me' | 'i_owe_them';
 
 /** A manually-tracked IOU — deliberately separate from Transaction/Account: it's a receivable
@@ -103,6 +121,7 @@ class ExpenseDB extends Dexie {
   budgetAdjustments!: Table<BudgetAdjustment, number>;
   owes!: Table<Owe, number>;
   subscriptions!: Table<Subscription, number>;
+  sips!: Table<Sip, number>;
 
   constructor() {
     super('expenseTrackerDB');
@@ -143,6 +162,16 @@ class ExpenseDB extends Dexie {
       budgetAdjustments: '++id, categoryId, month',
       owes: '++id, direction, settled',
       subscriptions: '++id',
+    });
+    this.version(6).stores({
+      accounts: '++id, type',
+      categories: '++id, kind',
+      transactions: '++id, accountId, categoryId, status, date, transferGroupId',
+      goals: '++id',
+      budgetAdjustments: '++id, categoryId, month',
+      owes: '++id, direction, settled',
+      subscriptions: '++id',
+      sips: '++id, active',
     });
   }
 }

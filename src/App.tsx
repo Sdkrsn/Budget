@@ -4,6 +4,7 @@ import { seedIfEmpty } from './db/seed';
 import { backfillAccountBalances, fixCategoryColors, ensureLoanCategory, removeRentCategory, ensureIncomeTags } from './lib/migrations';
 import { syncApprovedSms } from './lib/smsSync';
 import { syncQuickLogEntries } from './lib/quickLogSync';
+import { syncSips } from './lib/sipSync';
 import { PrivacyProvider } from './lib/privacy';
 import { FloatingAddButton } from './components/FloatingAddButton';
 import { Home } from './screens/Home';
@@ -15,6 +16,7 @@ import { Owe } from './screens/Owe';
 import { Subscriptions } from './screens/Subscriptions';
 import { AddConfirm } from './screens/AddConfirm';
 import { Settings } from './screens/Settings';
+import { CanIAfford } from './screens/CanIAfford';
 
 function TabbedLayout() {
   const location = useLocation();
@@ -48,11 +50,12 @@ export default function App() {
       .then(() => backfillAccountBalances())
       .then(() => syncApprovedSms())
       .then(() => syncQuickLogEntries())
+      .then(() => syncSips())
       .finally(() => setReady(true));
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        backfillAccountBalances().then(() => syncApprovedSms()).then(() => syncQuickLogEntries());
+        backfillAccountBalances().then(() => syncApprovedSms()).then(() => syncQuickLogEntries()).then(() => syncSips());
       }
     };
     document.addEventListener('visibilitychange', onVisible);
@@ -77,6 +80,7 @@ export default function App() {
         <Route element={<BareLayout />}>
           <Route path="/add" element={<AddConfirm />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/can-i-afford" element={<CanIAfford />} />
         </Route>
       </Routes>
       </PrivacyProvider>

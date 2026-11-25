@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
-import { db, type Account } from '../db/db';
+import { db, type Account, type Sip } from '../db/db';
 import { GearIcon, HomeIcon, PlusIcon, TrendingUpIcon, RefreshIcon } from '../components/Icons';
 import { AccountModal } from '../components/AccountModal';
 import { QuickUpdateValueModal } from '../components/QuickUpdateValueModal';
+import { SipModal } from '../components/SipModal';
 import { formatINR, formatPercent } from '../lib/format';
 import { Money } from '../components/Money';
 import { PrivacyToggle } from '../components/PrivacyToggle';
@@ -14,7 +15,11 @@ export function Investments() {
   const [showAdd, setShowAdd] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [updatingAccount, setUpdatingAccount] = useState<Account | null>(null);
+  const [showAddSip, setShowAddSip] = useState(false);
+  const [editingSip, setEditingSip] = useState<Sip | null>(null);
   const accounts = useLiveQuery(() => db.accounts.where('type').equals('investment').toArray(), []);
+  const sips = useLiveQuery(() => db.sips.toArray(), []);
+  const bankAccounts = useLiveQuery(() => db.accounts.where('type').equals('bank').toArray(), []);
 
   if (!accounts) return null;
 
@@ -127,11 +132,54 @@ export function Investments() {
             </button>
           </div>
         )}
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 28, marginBottom: 2 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 700 }}>SIPs</div>
+        </div>
+        <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginBottom: 10 }}>
+          Recurring monthly investments — you'll get a reminder on the debit day.
+        </div>
+
+        {sips && sips.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
+            {sips.map((s) => {
+              const debitAccountName = bankAccounts?.find((a) => a.id === s.accountId)?.name;
+              return (
+                <button
+                  key={s.id}
+                  className="card"
+                  style={{ borderRadius: 18, padding: 14, width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, opacity: s.active ? 1 : 0.5 }}
+                  onClick={() => setEditingSip(s)}
+                >
+                  <div style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(79,209,197,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>
+                    {s.emoji}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>{s.fundName}</div>
+                    <div style={{ fontSize: 10.5, color: 'rgba(var(--text-rgb),0.4)', marginTop: 2 }}>
+                      {`${s.sipDay}${s.sipDay === 1 || s.sipDay === 21 || s.sipDay === 31 ? 'st' : s.sipDay === 2 || s.sipDay === 22 ? 'nd' : s.sipDay === 3 || s.sipDay === 23 ? 'rd' : 'th'} of every month`}
+                      {debitAccountName ? ` · ${debitAccountName}` : ''}
+                      {!s.active ? ' · Paused' : ''}
+                    </div>
+                  </div>
+                  <Money className="tabular" style={{ fontSize: 14, fontWeight: 700 }}>{formatINR(s.amount)}</Money>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <button className="btn-ghost" onClick={() => setShowAddSip(true)}>
+          <PlusIcon size={14} color="rgba(var(--text-rgb),0.4)" />
+          Add SIP
+        </button>
       </div>
 
       {showAdd && <AccountModal defaultType="investment" onClose={() => setShowAdd(false)} />}
       {editingAccount && <AccountModal account={editingAccount} onClose={() => setEditingAccount(null)} />}
       {updatingAccount && <QuickUpdateValueModal account={updatingAccount} onClose={() => setUpdatingAccount(null)} />}
+      {showAddSip && <SipModal onClose={() => setShowAddSip(false)} />}
+      {editingSip && <SipModal sip={editingSip} onClose={() => setEditingSip(null)} />}
     </div>
   );
 }
