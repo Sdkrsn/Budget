@@ -54,11 +54,13 @@ public class QuickLogNotification {
         logItIntent.setAction(SmsActionReceiver.ACTION_QUICK_LOG);
         logItIntent.putExtra(SmsActionReceiver.EXTRA_NOTIF_ID, NOTIFICATION_ID);
 
+        // Must be MUTABLE — RemoteInput needs to attach its result extras onto this
+        // PendingIntent, which FLAG_IMMUTABLE blocks outright (throws on notify()).
         PendingIntent logItPending = PendingIntent.getBroadcast(
                 context,
                 NOTIFICATION_ID,
                 logItIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
         );
 
         // RemoteInput for free-text entry
