@@ -19,6 +19,12 @@ export function categoryMapOf(categories: Category[]): Record<number, Category> 
   return map;
 }
 
+export function accountMapOf(accounts: Account[]): Record<number, Account> {
+  const map: Record<number, Account> = {};
+  for (const a of accounts) if (a.id != null) map[a.id] = a;
+  return map;
+}
+
 export function netWorthOf(accounts: Account[]) {
   let cash = 0;
   let investments = 0;
@@ -31,14 +37,25 @@ export function netWorthOf(accounts: Account[]) {
   return { cash, investments, creditCardDebt, netWorth: cash + investments - creditCardDebt };
 }
 
+/** Salary landing in the last week of a month is money meant to fund the month ahead, not
+ *  the one it happened to land in — so it's counted against the following month instead. */
+const SALARY_SHIFT_DAY = 24;
+
+export function isEffectiveIncomeMonth(dateIso: string, categoryName: string | undefined, monthRef: Date): boolean {
+  const d = new Date(dateIso + 'T00:00:00');
+  const shiftsForward = categoryName?.toLowerCase() === 'salary' && d.getDate() >= SALARY_SHIFT_DAY;
+  const effective = shiftsForward ? new Date(d.getFullYear(), d.getMonth() + 1, 1) : d;
+  return effective.getFullYear() === monthRef.getFullYear() && effective.getMonth() === monthRef.getMonth();
+}
+
 export function monthTotals(transactions: Transaction[], categories: Record<number, Category>, monthRef: Date) {
   let income = 0;
   let expense = 0;
   for (const t of transactions) {
     if (t.status !== 'confirmed' || t.categoryId == null) continue;
-    if (!isSameMonth(t.date, monthRef)) continue;
     const cat = categories[t.categoryId];
     if (!cat) continue;
+    if (!isEffectiveIncomeMonth(t.date, cat.name, monthRef)) continue;
     if (cat.kind === 'income') income += t.amount;
     else if (cat.kind === 'expense') expense += t.amount;
   }
@@ -58,6 +75,74 @@ export function spendByCategory(transactions: Transaction[], categories: Record<
     .map(([categoryId, value]) => ({ category: categories[categoryId], value }))
     .filter((s) => s.value > 0)
     .sort((a, b) => b.value - a.value);
+}
+
+export function incomeByCategory(transactions: Transaction[], categories: Record<number, Category>, monthRef: Date) {
+  const totals = new Map<number, number>();
+  for (const t of transactions) {
+    if (t.status !== 'confirmed' || t.categoryId == null) continue;
+    const cat = categories[t.categoryId];
+    if (!cat || cat.kind !== 'income') continue;
+    if (!isEffectiveIncomeMonth(t.date, cat.name, monthRef)) continue;
+    totals.set(cat.id!, (totals.get(cat.id!) ?? 0) + t.amount);
+  }
+  return [...totals.entries()]
+    .map(([categoryId, value]) => ({ category: categories[categoryId], value }))
+    .filter((s) => s.value > 0)
+    .sort((a, b) => b.value - a.value);
+}
+
+export function spendByAccount(
+  transactions: Transaction[],
+  categories: Record<number, Category>,
+  accounts: Record<number, Account>,
+  monthRef: Date
+) {
+  const totals = new Map<number, number>();
+  for (const t of transactions) {
+    if (t.status !== 'confirmed' || t.categoryId == null || t.sign !== -1) continue;
+    if (!isSameMonth(t.date, monthRef)) continue;
+    const cat = categories[t.categoryId];
+    if (!cat || !cat.inSpendChart) continue;
+    totals.set(t.accountId, (totals.get(t.accountId) ?? 0) + t.amount);
+  }
+  return [...totals.entries()]
+    .map(([accountId, value]) => ({ account: accounts[accountId], value }))
+    .filter((s): s is { account: Account; value: number } => s.account != null && s.value > 0)
+    .sort((a, b) => b.value - a.value);
+}
+
+/** This category's spend for each of the trailing `months` calendar months, oldest first, ending at `monthRef`. */
+export function monthlySpendTrend(
+  transactions: Transaction[],
+  categories: Record<number, Category>,
+  categoryId: number,
+  monthRef: Date,
+  months = 6
+): number[] {
+  const out: number[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const ref = new Date(monthRef.getFullYear(), monthRef.getMonth() - i, 1);
+    let sum = 0;
+    for (const t of transactions) {
+      if (t.status !== 'confirmed' || t.categoryId !== categoryId || t.sign !== -1) continue;
+      if (!isSameMonth(t.date, ref)) continue;
+      sum += t.amount;
+    }
+    out.push(sum);
+  }
+  return out;
+}
+
+/** Extrapolates full-month spend from the daily pace so far — only meaningful while `monthRef` is the current month. */
+export function projectedMonthSpend(dailyValues: number[], today: Date, monthRef: Date): number | null {
+  const isCurrentMonth = today.getFullYear() === monthRef.getFullYear() && today.getMonth() === monthRef.getMonth();
+  if (!isCurrentMonth) return null;
+  const daysElapsed = today.getDate();
+  if (daysElapsed >= dailyValues.length) return null;
+  const spentSoFar = dailyValues.slice(0, daysElapsed).reduce((sum, v) => sum + v, 0);
+  if (spentSoFar <= 0) return null;
+  return (spentSoFar / daysElapsed) * dailyValues.length;
 }
 
 export interface ChartSlice {

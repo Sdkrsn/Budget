@@ -6,6 +6,7 @@ const KEYS = {
   privacyMode: 'expense.settings.privacyMode',
   bigPurchase: 'expense.settings.bigPurchase',
   dismissedSubscriptions: 'expense.settings.dismissedSubscriptions', // "categoryId:amount" set the user said "not a subscription" to
+  safeToSpendFloor: 'expense.settings.safeToSpendFloor', // never let a simulated purchase drop a Spending account below this
 } as const;
 
 export interface BigPurchaseSettings {
@@ -132,6 +133,15 @@ export function dismissSubscriptionCandidate(categoryId: number | null, amount: 
   const key = subscriptionCandidateKey(categoryId, amount);
   if (!set.includes(key)) set.push(key);
   localStorage.setItem(KEYS.dismissedSubscriptions, JSON.stringify(set.slice(-100)));
+}
+
+export function getSafeToSpendFloor(): number {
+  const v = Number(localStorage.getItem(KEYS.safeToSpendFloor));
+  return Number.isFinite(v) && v >= 0 ? v : 0;
+}
+
+export function setSafeToSpendFloor(amount: number) {
+  localStorage.setItem(KEYS.safeToSpendFloor, String(Math.max(0, Math.round(amount))));
 }
 
 export function getLastCaptureAccountId(): number | null {

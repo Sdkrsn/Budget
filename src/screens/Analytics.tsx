@@ -5,15 +5,43 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeftIcon, ChevronRightIcon, GearIcon, HomeIcon } from '../components/Icons';
 import { Donut } from '../components/Donut';
 import { SpendLineChart } from '../components/SpendLineChart';
+import { CalendarHeatmap } from '../components/CalendarHeatmap';
 import { formatINR, formatPercent, monthLabel } from '../lib/format';
-import { categoryMapOf, monthTotals, spendByCategory, dailySpend, percentChange, capSlicesWithOther, budgetAdjustmentTotal } from '../lib/analytics';
+import {
+  categoryMapOf,
+  accountMapOf,
+  monthTotals,
+  spendByCategory,
+  incomeByCategory,
+  spendByAccount,
+  monthlySpendTrend,
+  projectedMonthSpend,
+  dailySpend,
+  percentChange,
+  capSlicesWithOther,
+  budgetAdjustmentTotal,
+} from '../lib/analytics';
 import { PrivacyToggle } from '../components/PrivacyToggle';
+
+function Sparkline({ values, color }: { values: number[]; color: string }) {
+  const max = Math.max(...values, 1);
+  const w = 34;
+  const h = 14;
+  const step = values.length > 1 ? w / (values.length - 1) : w;
+  const points = values.map((v, i) => `${i * step},${h - (v / max) * h}`).join(' ');
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ flexShrink: 0 }}>
+      <polyline points={points} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function Analytics() {
   const navigate = useNavigate();
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
+  const accounts = useLiveQuery(() => db.accounts.toArray(), []);
   const transactions = useLiveQuery(() => db.transactions.toArray(), []);
   const budgetAdjustments = useLiveQuery(() => db.budgetAdjustments.toArray(), []);
 
@@ -21,21 +49,28 @@ export function Analytics() {
     setSelectedIndex(null);
   }, [monthOffset]);
 
-  if (!categories || !transactions || !budgetAdjustments) return null;
+  if (!categories || !accounts || !transactions || !budgetAdjustments) return null;
 
   const now = new Date();
   const monthRef = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
   const prevMonthRef = new Date(monthRef.getFullYear(), monthRef.getMonth() - 1, 1);
   const catMap = categoryMapOf(categories);
+  const acctMap = accountMapOf(accounts);
 
   const { income, expense } = monthTotals(transactions, catMap, monthRef);
   const { income: prevIncome, expense: prevExpense } = monthTotals(transactions, catMap, prevMonthRef);
   const incomeDelta = percentChange(income, prevIncome);
   const expenseDelta = percentChange(expense, prevExpense);
+  const saved = income - expense;
+  const savedRate = income > 0 ? (saved / income) * 100 : 0;
 
   const slices = spendByCategory(transactions, catMap, monthRef);
   const donutData = capSlicesWithOther(slices);
   const { values, labels } = dailySpend(transactions, catMap, monthRef);
+  const incomeSlices = incomeByCategory(transactions, catMap, monthRef);
+  const acctSlices = spendByAccount(transactions, catMap, acctMap, monthRef);
+  const projected = projectedMonthSpend(values, now, monthRef);
+  const daysLeft = values.length - now.getDate();
 
   const budgetItems = categories
     .filter((c) => c.monthlyLimit && c.monthlyLimit > 0)
@@ -91,37 +126,74 @@ export function Analytics() {
           <div
             className="card"
             style={{
-              borderRadius: 18, padding: 14, marginTop: 16, display: 'flex', alignItems: 'center', gap: 10,
+              borderRadius: 18, padding: 14, marginTop: 16, display: 'flex', alignItems: 'flex-start', gap: 10,
               borderLeft: `4px solid ${expenseDelta <= 0 ? '#1c8f5c' : '#c23a2e'}`,
             }}
           >
             <span style={{ fontSize: 18 }}>{expenseDelta <= 0 ? '🎉' : '📈'}</span>
-            <div style={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.4 }}>
-              You spent <strong>{formatPercent(Math.abs(expenseDelta), 0)}</strong> {expenseDelta <= 0 ? 'less' : 'more'} than last month.
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.4 }}>
+                You spent <strong>{formatPercent(Math.abs(expenseDelta), 0)}</strong> {expenseDelta <= 0 ? 'less' : 'more'} than last month.
+              </div>
+              {projected != null && (
+                <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.45)', marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(var(--text-rgb),0.08)' }}>
+                  On pace for <strong style={{ color: 'var(--text)' }}>{formatINR(projected)}</strong> by month end — {daysLeft} day{daysLeft === 1 ? '' : 's'} left.
+                </div>
+              )}
             </div>
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-          <div style={{ flex: 1, borderRadius: 18, padding: 14, background: '#1c8f5c', color: '#ffffff' }}>
-            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>Income</div>
-            <div className="display tabular" style={{ fontSize: 19, fontWeight: 700, marginTop: 5 }}>{formatINR(income)}</div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <div style={{ flex: 1, borderRadius: 18, padding: 13, background: '#1c8f5c', color: '#ffffff' }}>
+            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>Income</div>
+            <div className="display tabular" style={{ fontSize: 16, fontWeight: 700, marginTop: 5 }}>{formatINR(income)}</div>
             {incomeDelta != null && (
-              <div style={{ fontSize: 10.5, color: incomeDelta >= 0 ? '#c4ffb0' : '#ffd0cb', fontWeight: 700, marginTop: 5 }}>
-                {incomeDelta >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(incomeDelta), 0)} vs last mo.
+              <div style={{ fontSize: 10, color: incomeDelta >= 0 ? '#c4ffb0' : '#ffd0cb', fontWeight: 700, marginTop: 5 }}>
+                {incomeDelta >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(incomeDelta), 0)}
               </div>
             )}
           </div>
-          <div style={{ flex: 1, borderRadius: 18, padding: 14, background: '#c23a2e', color: '#ffffff' }}>
-            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>Expenses</div>
-            <div className="display tabular" style={{ fontSize: 19, fontWeight: 700, marginTop: 5 }}>{formatINR(expense)}</div>
+          <div style={{ flex: 1, borderRadius: 18, padding: 13, background: '#c23a2e', color: '#ffffff' }}>
+            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>Expenses</div>
+            <div className="display tabular" style={{ fontSize: 16, fontWeight: 700, marginTop: 5 }}>{formatINR(expense)}</div>
             {expenseDelta != null && (
-              <div style={{ fontSize: 10.5, color: expenseDelta <= 0 ? '#c4ffb0' : '#ffd0cb', fontWeight: 700, marginTop: 5 }}>
-                {expenseDelta <= 0 ? '↓' : '↑'} {formatPercent(Math.abs(expenseDelta), 0)} vs last mo.
+              <div style={{ fontSize: 10, color: expenseDelta <= 0 ? '#c4ffb0' : '#ffd0cb', fontWeight: 700, marginTop: 5 }}>
+                {expenseDelta <= 0 ? '↓' : '↑'} {formatPercent(Math.abs(expenseDelta), 0)}
               </div>
             )}
+          </div>
+          <div style={{ flex: 1, borderRadius: 18, padding: 13, background: 'var(--ink)', color: 'var(--ink-text)' }}>
+            <div style={{ fontSize: 10, color: 'var(--accent)', fontWeight: 600 }}>Saved</div>
+            <div
+              className="display tabular"
+              style={{ fontSize: 16, fontWeight: 700, marginTop: 5, color: saved < 0 ? '#ff8a7a' : 'var(--ink-text)' }}
+            >
+              {formatINR(saved)}
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--ink-text-45)', fontWeight: 700, marginTop: 5 }}>
+              {income > 0 ? `${formatPercent(savedRate, 0)} rate` : '—'}
+            </div>
           </div>
         </div>
+
+        {incomeSlices.length > 0 && (
+          <div style={{ display: 'flex', gap: 7, marginTop: 10, overflowX: 'auto', paddingBottom: 2 }}>
+            {incomeSlices.map((s) => (
+              <div
+                key={s.category.id}
+                className="card"
+                style={{
+                  flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, borderRadius: 100,
+                  padding: '7px 12px', fontSize: 11, whiteSpace: 'nowrap', color: 'rgba(var(--text-rgb),0.6)',
+                }}
+              >
+                <span>{s.category.emoji}</span> {s.category.name}
+                <span className="tabular" style={{ color: 'var(--text)', fontWeight: 600 }}>{formatINR(s.value)}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {budgetItems.length > 0 && (
           <div className="card" style={{ borderRadius: 20, padding: 16, marginTop: 12 }}>
@@ -141,8 +213,11 @@ export function Analytics() {
                         {`${formatINR(spent)} / ${formatINR(limit)}`}
                       </span>
                     </div>
-                    <div style={{ height: 6, borderRadius: 4, background: 'rgba(var(--text-rgb),0.08)', overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${ratio * 100}%`, background: barColor, borderRadius: 4 }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ flex: 1, height: 6, borderRadius: 4, background: 'rgba(var(--text-rgb),0.08)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${ratio * 100}%`, background: barColor, borderRadius: 4 }} />
+                      </div>
+                      <Sparkline values={monthlySpendTrend(transactions, catMap, category.id!, monthRef, 6)} color={barColor} />
                     </div>
                   </div>
                 );
@@ -189,6 +264,42 @@ export function Analytics() {
               </div>
             </div>
           )}
+        </div>
+
+        {acctSlices.length > 0 && (
+          <div className="card" style={{ borderRadius: 20, padding: 16, marginTop: 12 }}>
+            <div className="display" style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 12 }}>Spend by Account</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+              {acctSlices.map((s) => {
+                const pct = expense > 0 ? (s.value / expense) * 100 : 0;
+                return (
+                  <div key={s.account.id} style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.account.dotColor, flexShrink: 0 }} />
+                    <span
+                      style={{
+                        fontSize: 11.5, color: 'rgba(var(--text-rgb),0.55)', width: 82, flexShrink: 0,
+                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {s.account.name}
+                    </span>
+                    <div style={{ flex: 1, height: 7, borderRadius: 4, background: 'rgba(var(--text-rgb),0.08)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${pct}%`, background: s.account.dotColor, borderRadius: 4 }} />
+                    </div>
+                    <span className="tabular" style={{ fontSize: 11, fontWeight: 600, width: 60, textAlign: 'right', flexShrink: 0 }}>
+                      {formatINR(s.value)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="card" style={{ borderRadius: 20, padding: 16, marginTop: 12 }}>
+          <div className="display" style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 2 }}>Spend Calendar</div>
+          <div style={{ fontSize: 10.5, color: 'rgba(var(--text-rgb),0.35)', marginBottom: 10 }}>Darker days mean more spent</div>
+          <CalendarHeatmap values={values} monthRef={monthRef} />
         </div>
 
         <div className="card" style={{ borderRadius: 20, padding: 16, marginTop: 12 }}>

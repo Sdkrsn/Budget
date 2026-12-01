@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import { db, type Account, type AccountType } from '../db/db';
+import { db, type Account, type AccountType, type SpendRole } from '../db/db';
 import { CloseIcon, TrashIcon } from './Icons';
 
 const dotColors = ['#3987e5', '#199e70', '#c98500', '#d55181', '#9085e9', '#4fd1c5'];
 const icons = ['🏦', '💳', '📈', '💰', '🏧', '💵', '🪙', '🏛️'];
+const ROLES: { value: SpendRole; label: string }[] = [
+  { value: 'spending', label: 'Spending' },
+  { value: 'goals', label: 'Goals' },
+  { value: 'emergency', label: 'Emergency' },
+];
 
 function defaultIconFor(type: AccountType): string {
   return type === 'credit_card' ? '💳' : type === 'investment' ? '📈' : '🏦';
@@ -27,6 +32,7 @@ export function AccountModal({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [dotColor, setDotColor] = useState(account?.dotColor ?? dotColors[Math.floor(Math.random() * dotColors.length)]);
   const [icon, setIcon] = useState(account?.icon ?? defaultIconFor(type));
+  const [spendRole, setSpendRole] = useState<SpendRole | undefined>(account?.spendRole);
 
   const canSave = name.trim().length > 0 && balance.trim().length > 0;
 
@@ -39,6 +45,7 @@ export function AccountModal({
       balance: Number(balance) || 0,
       dotColor,
       icon,
+      spendRole: type === 'bank' ? spendRole : undefined,
       ...(type === 'investment' ? { investedAmount: Number(investedAmount) || 0 } : { investedAmount: undefined }),
     };
     if (isEditing && account?.id != null) {
@@ -81,6 +88,31 @@ export function AccountModal({
             <option value="investment">Investment</option>
           </select>
         </div>
+
+        {type === 'bank' && (
+          <div className="field">
+            <label>Role (for Safe to Spend)</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {ROLES.map((r) => (
+                <button
+                  key={r.value}
+                  onClick={() => setSpendRole(spendRole === r.value ? undefined : r.value)}
+                  style={{
+                    flex: 1, padding: '9px 0', borderRadius: 12, fontSize: 11.5, fontWeight: 600, textAlign: 'center',
+                    background: spendRole === r.value ? 'var(--ink)' : 'rgba(var(--text-rgb),0.06)',
+                    color: spendRole === r.value ? 'var(--accent)' : 'rgba(var(--text-rgb),0.6)',
+                    border: '1.5px solid transparent',
+                  }}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: 10.5, color: 'rgba(var(--text-rgb),0.35)', marginTop: 6, lineHeight: 1.4 }}>
+              Spending accounts count toward Safe to Spend. Goals and Emergency money stays out of it.
+            </div>
+          </div>
+        )}
 
         <div className="field">
           <label>Icon</label>

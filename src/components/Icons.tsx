@@ -190,6 +190,15 @@ export function TargetIcon({ size = 19, color = 'currentColor', strokeWidth = 1.
   );
 }
 
+export function SearchIcon({ size = 16, color = 'currentColor', strokeWidth = 1.8 }: IconProps) {
+  return (
+    <svg {...base(size)} stroke={color} strokeWidth={strokeWidth}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M20 20l-4.3-4.3" />
+    </svg>
+  );
+}
+
 export function SwapIcon({ size = 19, color = 'currentColor', strokeWidth = 1.7 }: IconProps) {
   return (
     <svg {...base(size)} stroke={color} strokeWidth={strokeWidth}>

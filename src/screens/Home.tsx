@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { db, type Transaction } from '../db/db';
-import { GearIcon, ChevronRightIcon, CardIcon, FlameIcon, RepeatIcon, BarChartIcon, TrendingUpIcon, TargetIcon, WalletIcon, SwapIcon } from '../components/Icons';
+import { GearIcon, ChevronRightIcon, CardIcon, FlameIcon, RepeatIcon, BarChartIcon, TrendingUpIcon, TargetIcon, WalletIcon, SwapIcon, SearchIcon, CloseIcon } from '../components/Icons';
 import { formatINR, formatSigned, formatRelativeDate } from '../lib/format';
 import { categoryMapOf, netWorthOf, monthTotals, trailingDailySpend, biggestExpenseOf, spendByCategory, budgetAdjustmentTotal } from '../lib/analytics';
+import { computeSafeToSpend } from '../lib/affordability';
 import { hexToRgba } from '../lib/color';
 import { detectSubscriptions, isCandidateConfirmed } from '../lib/subscriptions';
 import { isSubscriptionCandidateDismissed } from '../lib/settings';
@@ -46,18 +47,22 @@ function HomeSkeleton() {
 export function Home() {
   const navigate = useNavigate();
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
   const accounts = useLiveQuery(() => db.accounts.toArray(), []);
   const categories = useLiveQuery(() => db.categories.toArray(), []);
   const transactions = useLiveQuery(() => db.transactions.toArray(), []);
   const budgetAdjustments = useLiveQuery(() => db.budgetAdjustments.toArray(), []);
   const confirmedSubs = useLiveQuery(() => db.subscriptions.toArray(), []);
+  const goals = useLiveQuery(() => db.goals.toArray(), []);
 
-  if (!accounts || !categories || !transactions || !budgetAdjustments || !confirmedSubs) return <HomeSkeleton />;
+  if (!accounts || !categories || !transactions || !budgetAdjustments || !confirmedSubs || !goals) return <HomeSkeleton />;
 
   const catMap = categoryMapOf(categories);
   const { cash, investments, netWorth } = netWorthOf(accounts);
   const now = new Date();
   const { expense: spentThisMonth } = monthTotals(transactions, catMap, now);
+  const safeToSpend = computeSafeToSpend(accounts, confirmedSubs, goals, transactions, catMap, now);
   const sparklineValues = trailingDailySpend(transactions, catMap, 30);
   const biggestExpense = biggestExpenseOf(transactions, catMap, now);
   const subscriptions = detectSubscriptions(transactions)
@@ -83,6 +88,17 @@ export function Home() {
     .sort((a, b) => (a.date === b.date ? (b.id! - a.id!) : a.date < b.date ? 1 : -1));
 
   const accountById = (id: number) => accounts.find((a) => a.id === id);
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const filteredRecent = trimmedQuery
+    ? recent.filter((t) => {
+        const cat = t.categoryId != null ? catMap[t.categoryId] : undefined;
+        const account = accountById(t.accountId);
+        const haystack = [t.note, t.merchant, cat?.name, account?.name, t.rawSmsText].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(trimmedQuery);
+      })
+    : recent;
+
   const investmentAccount = accounts.find((a) => a.type === 'investment');
   const gainPct = investmentAccount?.investedAmount
     ? ((investmentAccount.balance - investmentAccount.investedAmount) / investmentAccount.investedAmount) * 100
@@ -156,6 +172,37 @@ export function Home() {
             </div>
           )}
         </div>
+
+        <button
+          style={{
+            display: 'block', width: '100%', textAlign: 'left', borderRadius: 22, padding: '15px 17px',
+            marginTop: 12, background: 'var(--ink)', color: 'var(--ink-text)',
+          }}
+          onClick={() => navigate('/can-i-afford')}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: 10.5, letterSpacing: '0.07em', textTransform: 'uppercase', fontWeight: 700, color: 'var(--accent)' }}>
+              Safe to Spend
+            </div>
+            {safeToSpend.hasSpendingAccount && (
+              <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--ink-text-45)' }}>
+                {safeToSpend.nextPayday ? `${safeToSpend.daysToPayday}d to payday` : `~${safeToSpend.daysToPayday}d`}
+              </div>
+            )}
+          </div>
+          {safeToSpend.hasSpendingAccount ? (
+            <>
+              <Money className="display tabular" style={{ display: 'block', fontSize: 26, fontWeight: 700, marginTop: 6 }}>
+                {formatINR(safeToSpend.amount)}
+              </Money>
+              <div style={{ fontSize: 10.5, color: 'var(--ink-text-45)', marginTop: 4 }}>After this cycle's upcoming bills</div>
+            </>
+          ) : (
+            <div style={{ fontSize: 12, color: 'var(--ink-text-45)', marginTop: 6, lineHeight: 1.4 }}>
+              Tag an account "Spending" in Accounts to turn this on →
+            </div>
+          )}
+        </button>
 
         <div className="scrubbable" style={{ marginTop: 18 }}>
           <div style={{ display: 'flex', gap: 18, padding: '0 4px' }}>
@@ -321,7 +368,31 @@ export function Home() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <div className="section-title">Recent</div>
+            <button
+              className="card icon-btn"
+              style={{ width: 30, height: 30 }}
+              onClick={() => {
+                setSearching((s) => !s);
+                if (searching) setQuery('');
+              }}
+            >
+              {searching ? <CloseIcon size={13} /> : <SearchIcon size={14} />}
+            </button>
           </div>
+
+          {searching && (
+            <div className="card" style={{ borderRadius: 14, padding: '10px 14px', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 9 }}>
+              <SearchIcon size={14} color="rgba(var(--text-rgb),0.35)" />
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by note, category, account…"
+                style={{ flex: 1, fontSize: 13, background: 'none', border: 'none', outline: 'none', color: 'var(--text)', fontFamily: 'inherit' }}
+              />
+            </div>
+          )}
+
           {recent.length === 0 ? (
             <div className="card" style={{ borderRadius: 18, padding: '26px 20px', textAlign: 'center' }}>
               <div style={{ width: 40, height: 40, borderRadius: 13, background: 'rgba(57,135,229,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px', fontSize: 17 }}>
@@ -330,9 +401,14 @@ export function Home() {
               <div style={{ fontSize: 13, fontWeight: 600 }}>No transactions yet</div>
               <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4 }}>Tap the + to add your first one.</div>
             </div>
+          ) : filteredRecent.length === 0 ? (
+            <div className="card" style={{ borderRadius: 18, padding: '26px 20px', textAlign: 'center' }}>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>No matches for "{query.trim()}"</div>
+              <div style={{ fontSize: 11.5, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4 }}>Try a different word, or part of the amount.</div>
+            </div>
           ) : (
           <div className="card row-list" style={{ borderRadius: 18, maxHeight: 420, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            {recent.map((t) => {
+            {filteredRecent.map((t) => {
               const cat = t.categoryId != null ? catMap[t.categoryId] : undefined;
               const account = accountById(t.accountId);
               const isOwe = t.source === 'owe';

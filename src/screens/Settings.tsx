@@ -10,6 +10,7 @@ import {
   getDailyReminderEnabled, setDailyReminderEnabled,
   getReminderHour, setReminderHour,
   getBigPurchaseSettings, setBigPurchaseSettings,
+  getSafeToSpendFloor, setSafeToSpendFloor,
 } from '../lib/settings';
 import { requestNotificationPermission, scheduleDailyReminder, cancelDailyReminder } from '../lib/notifications';
 import { isSmsCaptureSupported, checkSmsPermission, requestSmsPermission } from '../lib/smsReader';
@@ -48,6 +49,7 @@ export function Settings() {
   const [notifAccess, setNotifAccess] = useState(false);
   const [appCloseAccess, setAppCloseAccess] = useState(false);
   const [bigPurchase, setBigPurchaseState] = useState(getBigPurchaseSettings());
+  const [safeFloor, setSafeFloorState] = useState(getSafeToSpendFloor());
   const [themePref, setThemePref] = useState<ThemePreference>(getThemePreference());
 
   function handleThemeChange(pref: ThemePreference) {
@@ -349,6 +351,27 @@ export function Settings() {
             )}
           </div>
         )}
+
+        <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>Safe to Spend</div>
+          <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginTop: 4, lineHeight: 1.5 }}>
+            Set each bank account's role from its edit screen in Accounts (Spending / Goals / Emergency). This is the floor
+            — a simulated purchase that would drop your Spending balance below this gets flagged, no matter what the math says.
+          </div>
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: 11, color: 'rgba(var(--text-rgb),0.4)', marginBottom: 6 }}>Never go below (₹)</div>
+            <input
+              inputMode="numeric"
+              style={{ width: '100%' }}
+              defaultValue={safeFloor}
+              onBlur={(e) => {
+                const v = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
+                setSafeFloorState(v);
+                setSafeToSpendFloor(v);
+              }}
+            />
+          </div>
+        </div>
 
         <div className="card" style={{ borderRadius: 18, padding: 18, marginTop: 14 }}>
           <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Categories & Budgets</div>
