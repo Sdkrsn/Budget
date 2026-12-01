@@ -11,10 +11,17 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Like NotificationAccessPlugin: "Accessibility service" access for AppCloseWatcherService isn't
- * a normal runtime permission either — only grantable from Android Settings itself, no in-app
- * dialog, no completion callback. This just checks current status and opens that Settings screen;
- * the JS side re-checks status when the app resumes.
+ * DEPRECATED: Accessibility service support has been removed.
+ * 
+ * AppCloseWatcherService was an AccessibilityService that watched for GPay/BHIM losing focus
+ * to trigger payment capture. However, the RBI/NPCI anti-fraud rule blocks UPI PIN entry if
+ * ANY AccessibilityService is enabled on the device (banks can't distinguish legitimate narrow
+ * watchers from banking trojans that read PINs off-screen).
+ * 
+ * This has been replaced with QuickLogNotification (a standing local notification with a "Log it"
+ * quick-reply), which requires no Accessibility Service and thus doesn't trigger PIN lockouts.
+ * 
+ * This plugin now always returns false and does not prompt for Accessibility access.
  */
 @CapacitorPlugin(name = "AccessibilityAccess")
 public class AccessibilityAccessPlugin extends Plugin {
@@ -22,25 +29,13 @@ public class AccessibilityAccessPlugin extends Plugin {
     @PluginMethod
     public void checkAccess(PluginCall call) {
         JSObject ret = new JSObject();
-        ret.put("granted", isGranted());
+        ret.put("granted", false); // AppCloseWatcherService no longer exists
         call.resolve(ret);
     }
 
     @PluginMethod
     public void openSettings(PluginCall call) {
-        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(intent);
+        // No longer prompting for Accessibility access since we don't use it
         call.resolve();
-    }
-
-    private boolean isGranted() {
-        String expected = getContext().getPackageName() + "/" + AppCloseWatcherService.class.getName();
-        String enabled = Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        for (String service : enabled.split(":")) {
-            if (service.equalsIgnoreCase(expected)) return true;
-        }
-        return false;
     }
 }

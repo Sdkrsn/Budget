@@ -6,6 +6,7 @@ import com.getcapacitor.BridgeActivity;
 import com.siddharth.expensetracker.sms.SmsReaderPlugin;
 import com.siddharth.expensetracker.sms.NotificationAccessPlugin;
 import com.siddharth.expensetracker.sms.AccessibilityAccessPlugin;
+import com.siddharth.expensetracker.sms.QuickLogNotification;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -14,6 +15,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NotificationAccessPlugin.class);
         registerPlugin(AccessibilityAccessPlugin.class);
         super.onCreate(savedInstanceState);
+
+        // Repost the standing "Log a payment" notification on app launch (ensures it's always visible)
+        QuickLogNotification.postQuickLogNotification(this);
 
         // Capacitor's Bridge doesn't wire the hardware/gesture back action to the WebView's own
         // navigation history on its own — without this, every back press or swipe-back gesture

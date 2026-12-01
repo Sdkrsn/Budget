@@ -48,6 +48,15 @@
             android:name=".sms.SmsActionReceiver"
             android:exported="false" />
 
+        <!-- Standing notification: reposts on boot and app launch (replaces removed AppCloseWatcherService) -->
+        <receiver
+            android:name=".sms.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".sms.PaymentNotificationListenerService"
             android:label="Payment Capture"
@@ -58,18 +67,11 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name=".sms.AppCloseWatcherService"
-            android:label="App-Close Capture"
-            android:exported="false"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/app_close_watcher_config" />
-        </service>
+        <!-- REMOVED: AppCloseWatcherService (AccessibilityService)
+             Reason: RBI/NPCI anti-fraud rule blocks GPay/BHIM UPI PIN entry if any AccessibilityService is enabled.
+             Replacement: QuickLogNotification (standing local notification) + BootReceiver.
+             Tradeoff: Manual one-tap log instead of automatic detection, but GPay/BHIM now works. -->
+
     </application>
 
     <!-- Permissions -->
@@ -77,4 +79,5 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>
