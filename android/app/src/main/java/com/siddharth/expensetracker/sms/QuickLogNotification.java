@@ -28,7 +28,7 @@ import com.siddharth.expensetracker.R;
 public class QuickLogNotification {
 
     private static final String CHANNEL_ID = "budget.quick_log";
-    private static final int NOTIFICATION_ID = 9001; // Different from other notification IDs to avoid collisions
+    static final int NOTIFICATION_ID = 9001; // package-private: SmsActionReceiver restores this id after each log
 
     /**
      * Posts or updates the standing "Log a payment" notification.
@@ -75,7 +75,7 @@ public class QuickLogNotification {
                 .setContentText("Tap to quickly log what you just paid for")
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setAutoCancel(false)
-                .setOngoing(false)
+                .setOngoing(true) // always on — swiping it away shouldn't be how you lose it
                 .addAction(
                         new NotificationCompat.Action.Builder(
                                 R.drawable.ic_stat_notify,

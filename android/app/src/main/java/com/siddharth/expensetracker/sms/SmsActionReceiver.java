@@ -44,6 +44,11 @@ public class SmsActionReceiver extends BroadcastReceiver {
     public static final String KEY_QUEUE = "approved_queue";
     public static final String KEY_QUICK_LOG_QUEUE = "quick_log_queue";
 
+    /** Separate from QuickLogNotification.NOTIFICATION_ID — the "Logged" confirmation is a
+     *  transient toast, never the standing notification itself, so confirming a log can never
+     *  leave the shade without the "Log a payment" prompt. */
+    private static final int CONFIRMATION_NOTIF_ID = 9002;
+
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
@@ -68,10 +73,12 @@ public class SmsActionReceiver extends BroadcastReceiver {
                 String text = reply.toString().trim();
                 playTone(ToneGenerator.TONE_PROP_ACK);
                 enqueueQuickLog(context, text);
-                if (notifId != -1) showLoggedConfirmation(context, notifId, text);
-            } else if (notifId != -1) {
-                cancelNotification(context, notifId);
+                showLoggedConfirmation(context, text);
             }
+            // Either way — logged or left blank — the standing "Log a payment" notification
+            // (id QuickLogNotification.NOTIFICATION_ID) is restored/kept so you're never left
+            // without it after logging a payment; you shouldn't have to reopen the app for it.
+            QuickLogNotification.postQuickLogNotification(context);
         }
     }
 
@@ -85,9 +92,9 @@ public class SmsActionReceiver extends BroadcastReceiver {
         return results != null ? results.getCharSequence(KEY_QUICK_LOG_REPLY) : null;
     }
 
-    /** Replaces the prompt with a small "logged" confirmation that shows what was typed, then
-     *  auto-dismisses — avoids leaving a stale actionable notification sitting in the shade. */
-    private void showLoggedConfirmation(Context context, int notifId, String text) {
+    /** A small transient "logged" toast confirming what was typed, separate from the standing
+     *  notification so it can auto-dismiss on its own without taking the standing prompt with it. */
+    private void showLoggedConfirmation(Context context, String text) {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, SmsParser.CHANNEL_ID)
@@ -97,7 +104,7 @@ public class SmsActionReceiver extends BroadcastReceiver {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
             .setTimeoutAfter(5000);
-        nm.notify(notifId, builder.build());
+        nm.notify(CONFIRMATION_NOTIF_ID, builder.build());
     }
 
     private void enqueueQuickLog(Context context, String text) {
